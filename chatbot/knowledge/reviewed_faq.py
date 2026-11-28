@@ -43,8 +43,8 @@ FAQS = {
         'There is no payment in money. Registered users can earn points and spend them on items.'),
     'points': ReviewedFAQ(
         '¿Cómo consigo puntos?', '81a8e7029800748688c1513fa7154f2afe664155c7c37d7c90595e12a90e7a98',
-        'El registro en la web y la entrega de un objeto suman 100 puntos cada uno. Retirar un artículo consume 50 puntos.',
-        'Signing up on the website and dropping off an item each earn 100 points. Picking up an item costs 50 points.'),
+        'Recibes 100 puntos al darte de alta como usuario y otros 100 cuando el personal acepta la entrega de un objeto. Retirar un artículo consume 50 puntos.',
+        'You earn 100 points for signing up and another 100 when staff accept an item at drop-off. Picking up an item costs 50 points.'),
     'publication': ReviewedFAQ(
         '¿Cómo añado un producto?', '60f2535256d24e96af2413b804edd722b2e8b3acfa3e5e216fbd970fe12ee6b5',
         'En «Añadir productos», publica el artículo con una foto y una descripción. Después entrégalo en alguno '
@@ -125,11 +125,10 @@ FAQS = {
 VARIANTS = {
     'registration_points': ('points', 'El registro en la web suma 100 puntos.',
                             'Signing up on the website earns 100 points.'),
-    'delivery_points': ('points', 'La entrega de un objeto suma 100 puntos.',
-                        'Dropping off an item earns 100 points.'),
-    'publication_points': ('points', 'Los puntos por aportar un objeto se conceden al entregarlo. '
-                            'Publicarlo por sí solo no suma puntos.',
-                           'You earn points for contributing an item when you drop it off. Posting it alone earns no points.'),
+    'delivery_points': ('points', 'Recibes 100 puntos cuando el personal acepta la entrega física de un artículo admisible.',
+                        'You earn 100 points when staff accept an eligible item at drop-off.'),
+    'publication_points': ('points', 'Registrar un artículo no da puntos. Recibes 100 puntos cuando el personal acepta su entrega física.',
+                           'Registering an item earns no points. You earn 100 points only if staff accept the item at drop-off.'),
     'publication_photos': ('publication',
                            'Para publicar, acompaña el artículo con una foto y una descripción en «Añadir productos».',
                            'To post the item, include a photo and description under “Add products”.'),

@@ -3,7 +3,7 @@ from django.conf import settings
 
 from assistant.models import PreparationPhoto
 from assistant.preparations import digest
-from catalog.models import Category, public_category_ids
+from catalog.models import Category, publication_category_ids
 from publications.forms import HierarchicalPublicationCategoryField, MultiplePublicationPhotoField
 
 
@@ -55,7 +55,7 @@ class PreparationReviewForm(forms.Form):
         if self.photo_first and action == 'analyze_photos':
             for key in ('title', 'description', 'category'):
                 self.fields[key].required = False
-        categories = Category.objects.filter(pk__in=public_category_ids()).select_related('parent')
+        categories = Category.objects.filter(pk__in=publication_category_ids()).select_related('parent')
         self.fields['category'].queryset = categories
         self.fields['accepted_suggestions'].choices = [(item['id'], item['reason']) for item in self.suggestions]
         self.fields['discarded_suggestions'].choices = self.fields['accepted_suggestions'].choices

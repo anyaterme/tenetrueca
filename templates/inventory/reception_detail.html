@@ -14,6 +14,7 @@
         <dl class="review-data">
           <div><dt>Persona</dt><dd>{{ publication.submitter.get_full_name|default:publication.submitter.email }}</dd></div>
           <div><dt>Correo</dt><dd>{{ publication.submitter.email }}</dd></div>
+          <div><dt>Destino</dt><dd>{{ publication.category.get_destination_display }}</dd></div>
           <div><dt>Categoría</dt><dd>{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}</dd></div>
           <div><dt>Aprobación</dt><dd>{{ publication.approved_at|date:"d/m/Y H:i" }}</dd></div>
         </dl>
@@ -28,11 +29,15 @@
     <aside class="review-sidebar">
       <section class="staff-panel" aria-labelledby="inspection-title">
         <h2 id="inspection-title">Inspección física</h2>
+        {% if publication.category.destination == 'recycling' %}<p class="staff-guidance">Depositar en el contenedor de RAE para su traslado a la planta de transferencia.</p>{% endif %}
         {% if accepted_item %}
-          <div class="staff-success"><strong>Objeto aceptado</strong><p>Referencia {{ accepted_item.reference }} · {{ accepted_item.center.name }}</p><a href="{% url 'catalog:detail' reference=accepted_item.reference %}">Ver en el catálogo</a></div>
+          <div class="staff-success"><strong>Objeto aceptado</strong>
+            <p>Referencia {{ accepted_item.reference }} · {% if accepted_item.receipt_destination == 'recycling' and accepted_inspection %}{{ accepted_inspection.center.name }}{% else %}{{ accepted_item.center.name }}{% endif %}</p>
+            {% if accepted_item.receipt_destination == 'recycling' %}<p>Recibido para transferencia. Se han abonado 100 puntos.</p>{% else %}<a href="{% url 'catalog:detail' reference=accepted_item.reference %}">Ver en el catálogo</a>{% endif %}
+          </div>
         {% else %}
           <form class="staff-form" method="post" novalidate>
-            {% csrf_token %}
+            {% csrf_token %}{{ form.previous_inspection }}{{ form.previous_inspection.errors }}
             {% if form.non_field_errors %}<div class="staff-form__errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
             {% include "components/form_field.html" with field=form.center %}
             {% include "components/form_field.html" with field=form.decision %}
@@ -48,7 +53,7 @@
         {% if publication.staff_inspections %}
           <ol class="staff-history">
             {% for inspection in publication.staff_inspections %}
-              <li><strong>{{ inspection.get_decision_display }}</strong><span>{{ inspection.inspected_at|date:"d/m/Y H:i" }} · {{ inspection.center.name }} · {{ inspection.operator.email }}</span><p>{{ inspection.get_condition_display }}{% if inspection.notes %} · {{ inspection.notes }}{% endif %}</p></li>
+              <li><strong>{{ inspection.get_decision_display }}</strong>{% if inspection.inventory_item %}<span>Destino: {{ inspection.inventory_item.get_receipt_destination_display }}</span>{% endif %}<span>{{ inspection.inspected_at|date:"d/m/Y H:i" }} · {{ inspection.center.name }} · {{ inspection.operator.email }}</span><p>{{ inspection.get_condition_display }}{% if inspection.notes %} · {{ inspection.notes }}{% endif %}</p></li>
             {% endfor %}
           </ol>
         {% else %}<p class="staff-muted">Todavía no hay inspecciones registradas.</p>{% endif %}

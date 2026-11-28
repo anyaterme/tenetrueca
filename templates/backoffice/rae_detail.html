@@ -1,0 +1,43 @@
+{% extends "layouts/backoffice.html" %}
+
+{% block title %}{{ publication.title }} · Seguimiento RAE · TRUEC@{% endblock %}
+{% block staff_breadcrumb %}Seguimiento RAE{% endblock %}
+{% block staff_title %}{{ publication.title }}{% endblock %}
+{% block staff_actions %}<a class="button button--secondary" href="{% url 'backoffice:rae_list' %}">Volver a RAE</a>{% endblock %}
+
+{% block staff_content %}
+  <div class="review-grid">
+    <div class="review-main">
+      <section class="staff-panel">
+        <h2>Publicación #{{ publication.pk }}</h2>
+        <dl class="review-data">
+          <div><dt>Revisión</dt><dd>{{ publication.get_status_display }}</dd></div>
+          <div><dt>Recepción</dt><dd>{{ reception_label }}</dd></div>
+          <div><dt>Destino actual</dt><dd>{{ publication.category.get_destination_display }}</dd></div>
+          {% if publication.category.destination != 'recycling' %}<div><dt>Destino anterior documentado</dt><dd>Transferencia RAE</dd></div>{% endif %}
+          {% if not publication.inventory_object %}<div><dt>Centro asignado actualmente</dt><dd>{{ publication.submitter.habitual_recycling_center|default:"Sin asignar" }}</dd></div>{% endif %}
+          <div><dt>Centro que aceptó la entrega</dt><dd>{% if publication.receiving_center_name %}{{ publication.receiving_center_name }}{% elif publication.inventory_object %}Sin constancia{% else %}Sin entrega aceptada{% endif %}</dd></div>
+          {% if publication.inventory_object %}
+            <div><dt>Destino registrado en la entrega</dt><dd>{{ publication.inventory_object.get_receipt_destination_display }}</dd></div>
+            <div><dt>Referencia de inventario</dt><dd>{{ publication.inventory_object.reference }}</dd></div>
+          {% endif %}
+        </dl>
+        <h3>Descripción</h3>{{ publication.description|linebreaks }}
+        {% if link_moderation %}<a class="staff-row__link" href="{% url 'moderation:detail' publication.pk %}">Abrir Moderación</a>{% endif %}
+        {% if link_reception %}<a class="staff-row__link" href="{% url 'inventory:reception_detail' publication.pk %}">Abrir Recepción</a>{% endif %}
+      </section>
+      <section class="staff-panel">
+        <h2>Fotografías</h2>
+        <div class="staff-photo-grid">{% for photo in publication.photos.all %}
+          <figure><img src="{% url 'backoffice:rae_photo' publication.pk photo.pk %}" alt="{{ photo.alt_text|default:publication.title }}" width="480" height="360" loading="lazy"></figure>
+        {% empty %}<p>Sin fotografías.</p>{% endfor %}</div>
+      </section>
+    </div>
+    <section class="staff-panel">
+      <h2>Historial</h2>
+      <ol class="staff-history">{% for date, label, center, details in history %}
+        <li><strong>{{ label }}</strong><span>{{ date|date:"d/m/Y H:i" }} · Centro: {{ center }}</span>{% if details %}<p>{{ details }}</p>{% endif %}</li>
+      {% empty %}<li>Sin constancia.</li>{% endfor %}</ol>
+    </section>
+  </div>
+{% endblock %}

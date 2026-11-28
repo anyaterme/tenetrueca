@@ -23,6 +23,7 @@ db.sqlite3
 /media/
 /private_media/
 /staticfiles/
+/.update-static.*/
 
 # Migrations are deployment artifacts in this project.
 **/migrations/*.py
@@ -31,6 +32,8 @@ db.sqlite3
 !assistant/migrations/0002_evaluation_error_details.py
 !moderation/migrations/0002_moderationdecision_ai_evaluation_and_more.py
 !accounts/migrations/0007_inclusive_labels.py
+!catalog/migrations/0006_rae_destination.py
+!catalog/migrations/0007_seed_rae.py
 !backoffice/migrations/0004_inclusive_role_labels.py
 !core/migrations/0001_inclusive_role_names.py
 
@@ -67,6 +70,7 @@ deploy
 !chatbot/README.md
 
 # Versioned evaluation specification and validation report; outputs stay outside Git.
+!docs/rae.md
 !docs/chatbot/phase2_final_validation.md
 !docs/chatbot/phase2_review_template.md
 !chatbot/evaluation/RUBRIC.md
@@ -75,6 +79,8 @@ chatbot/evaluation/results/
 !docs/chatbot/pilot_20261107.md
 !docs/chatbot/candidate_validation_20261108.md
 !docs/chatbot/openai_style_micropilot_20261109.md
+!docs/chatbot/piloto_admision_luna_20261127.md
+!docs/chatbot/validacion_final_admision_20261127.md
 !docs/chatbot/e34_offline_fix_20261109.md
 !docs/chatbot/e34_release_candidate_validation.md
 !deploy/
@@ -83,6 +89,7 @@ deploy/*
 deploy/staging/*.env
 deploy/staging/secrets/
 !deploy/e34_release.py
+!deploy/update-app.sh
 !deploy/E34_RELEASE.md
 !deploy/tests/
 !deploy/tests/*.py

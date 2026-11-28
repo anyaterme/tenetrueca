@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: TRUEC@ publications\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Este producto es un RAE y no se añadirá al catálogo de intercambio de TRUEC@. Sin embargo, recibirás los puntos correspondientes cuando el personal del Punto Limpio confirme su entrega."
+msgstr "This item is electrical or electronic waste (RAE) and will not appear in the TRUEC@ exchange catalogue. You will receive the points once the recycling centre staff accept your physical delivery."

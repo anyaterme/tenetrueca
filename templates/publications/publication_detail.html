@@ -1,5 +1,5 @@
 {% extends "layouts/account.html" %}
-{% load static %}
+{% load static publication_destinations %}
 
 {% block title %}{{ publication.title }} · TRUEC@{% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/publications.css' %}">{% endblock %}
@@ -17,12 +17,18 @@
       {% if publication.status == 'draft' %}Completa la información y envíala cuando esté lista.
       {% elif publication.status == 'pending_review' %}Nuestro equipo revisará la propuesta antes de aceptar físicamente el objeto.
       {% elif publication.status == 'changes_requested' %}Revisa las indicaciones, edita la publicación y envíala de nuevo.
+      {% elif publication.inventory_object.receipt_destination == 'recycling' %}Entrega aceptada para transferencia. Ya se han abonado los 100 puntos.
+      {% elif rejected_delivery %}El operario ha rechazado la entrega física. No se han abonado puntos.
+      {% elif publication.status == 'approved' and publication.category.destination == 'recycling' %}Propuesta aprobada. Puedes entregar el RAE en el Punto Limpio.
       {% elif publication.status == 'approved' %}La propuesta está aprobada. La disponibilidad pública requiere todavía recepción y validación física.
       {% elif publication.status == 'rejected' %}La propuesta no ha superado la revisión.
       {% else %}Esta publicación ha sido retirada y ya no continúa en el proceso.{% endif %}
     </p>
   </div>
 
+  {% if publication.category.destination == 'recycling' and not publication.inventory_object and not rejected_delivery %}
+    {% if publication.status == 'pending_review' or publication.status == 'approved' %}{% transfer_notice %}{% endif %}
+  {% endif %}
   {% if publication.citizen_feedback %}
     <section class="publication-feedback publication-feedback--detail" aria-labelledby="feedback-title">
       <h2 id="feedback-title">Indicaciones de revisión</h2>
@@ -47,6 +53,7 @@
       <h2 id="publication-data-title">Datos de la propuesta</h2>
       <dl>
         <div><dt>Categoría</dt><dd>{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}</dd></div>
+        <div><dt>Destino</dt><dd>{{ publication.category.get_destination_display }}</dd></div>
         <div><dt>Creada</dt><dd>{{ publication.created_at|date:"j \d\e F \d\e Y" }}</dd></div>
         {% if publication.submitted_at %}<div><dt>Último envío</dt><dd>{{ publication.submitted_at|date:"j \d\e F \d\e Y, H:i" }}</dd></div>{% endif %}
       </dl>

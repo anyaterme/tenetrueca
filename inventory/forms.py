@@ -19,6 +19,8 @@ class ReceptionQueueFilterForm(forms.Form):
 
 
 class ReceptionInspectionForm(forms.Form):
+    previous_inspection = forms.IntegerField(min_value=0, required=False, widget=forms.HiddenInput)
+
     center = forms.ModelChoiceField(
         label='Punto Limpio receptor',
         queryset=None,

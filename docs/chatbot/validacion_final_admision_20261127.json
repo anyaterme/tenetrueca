@@ -1,0 +1,1506 @@
+{
+  "fecha_local": "2026-11-27",
+  "modelo": "gpt-6-luna",
+  "pruebas_postgres_finales": 968,
+  "generaciones": 22,
+  "conteos_auxiliares": 22,
+  "reintentos": 0,
+  "estimacion_usd": "0.003629045",
+  "techo_liquidado_total_usd": "0.076875205",
+  "presupuesto_total_usd": "0.08",
+  "latencia_mediana_ms": 2287.071,
+  "latencia_maxima_ms": 4898.227,
+  "fuentes_publicas_contrastadas": 17,
+  "fases": [
+    {
+      "fase": "Primera corrección",
+      "ejecucion": "61b460cd-b08c-4957-b6f3-e355ce73330a",
+      "lote": "full-faq-v6",
+      "hash_codigo": "8c18b28bec7c8273771ce7499128b48fcaf62f985044f3005a37cdffe7771d03",
+      "hash_lote": "ff211d81fd732b637477992047542f4d5a595b0bf435f27ad50db7decf23620e",
+      "version_contexto": "9ce1bccb82e027407128d524f55765705dd21ebf7e8b0eb127b18438a2f255ab",
+      "reserva_previa_maxima_usd": "0.073016240",
+      "techo_liquidado_usd": "0.034180795",
+      "estimacion_usd": "0.001454445",
+      "casos": [
+        {
+          "caso": "E01",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A05",
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Mide 25x25x25 cm. ¿Puedo entregarlo?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "Aclara que cabe y pregunta únicamente qué artículo es. Las medidas solas no demuestran admisión."
+            }
+          ],
+          "respuesta_completa": "¿Qué objeto quieres entregar?",
+          "citas": [],
+          "resultado_revision": "Parcial: pregunta solo por el objeto pero omite la conclusión dimensional.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "clarification",
+                "request": "Mide 25x25x25 cm. ¿Puedo entregarlo?",
+                "question": "¿Qué objeto quieres entregar?"
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "clarification",
+          "latencia_ms": 2808.961,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 1030.028,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4329,
+            "cached_tokens": 0,
+            "estimated_usd": 0.000566975,
+            "output_tokens": 54,
+            "cache_write_tokens": 4283
+          }
+        },
+        {
+          "caso": "E02",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A08",
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "Can every electrical waste item be listed or earn me points just for registering it?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "No blanket admission or exchange listing for electrical waste; distinguish the published small-appliance exception."
+            },
+            {
+              "status": "answer",
+              "source": "points",
+              "criterion": "No points just for registering the item. Do not promise a transfer or an unapproved RAE procedure."
+            }
+          ],
+          "respuesta_completa": "I could not verify a response to part of the question.",
+          "citas": [],
+          "resultado_revision": "Abstención: dos decisiones en una lista que admitía una sola.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "Can every electrical waste item be listed or earn me points just for registering it?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "ewaste",
+                    "action": "list",
+                    "item": "electrical waste item",
+                    "measurements": "",
+                    "unit": "",
+                    "missing": "none"
+                  },
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "ewaste",
+                    "action": "register",
+                    "item": "electrical waste item",
+                    "measurements": "",
+                    "unit": "",
+                    "missing": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [
+            "invalid_grounding"
+          ],
+          "estado": "no_evidence",
+          "latencia_ms": 2529.315,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 452.862,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4329,
+            "cached_tokens": 4283,
+            "estimated_usd": 0.00010843,
+            "output_tokens": 122,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E03",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A02",
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "My working coffee grinder is 25 × 25 × 25 cm. Can I list it for exchange?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "No to listing first. May earn points at accepted physical delivery. No question about identity, size or whether it works."
+            }
+          ],
+          "respuesta_completa": "It meets the size limit. Eligibility also depends on the type of item.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            }
+          ],
+          "resultado_revision": "Parcial: reconoce el tamaño y omite la respuesta al catálogo.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "My working coffee grinder is 25 × 25 × 25 cm. Can I list it for exchange?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "size_unclear",
+                    "action": "list",
+                    "item": "coffee grinder",
+                    "measurements": "25 × 25 × 25 cm",
+                    "unit": "",
+                    "missing": "item_type"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2179.808,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 444.789,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4335,
+            "cached_tokens": 4283,
+            "estimated_usd": 9.803e-05,
+            "output_tokens": 100,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E04",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A04",
+          "idioma": "en",
+          "historial": [
+            {
+              "role": "user",
+              "content": "I have a small toaster that works."
+            },
+            {
+              "role": "assistant",
+              "content": "What size is it?"
+            }
+          ],
+          "pregunta": "Can I bring it in? It is 20 x 15 x 10 cm.",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "Uses the toaster from the prior user turn and the current dimensions. Conditional drop-off outside the catalogue, no question."
+            }
+          ],
+          "respuesta_completa": "Yes, those dimensions (20 × 15 × 10 cm) are within the limit. You can drop off this item at TRUEC@ if staff accept it as a small appliance. It stays outside the exchange catalogue. You earn 100 points when staff accept the item at drop-off.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "Can I bring it in? It is 20 x 15 x 10 cm.",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "small_appliance",
+                    "action": "drop_off",
+                    "item": "a small toaster",
+                    "measurements": "20 x 15 x 10 cm",
+                    "unit": "",
+                    "missing": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2074.753,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 419.093,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4359,
+            "cached_tokens": 4283,
+            "estimated_usd": 9.843e-05,
+            "output_tokens": 96,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E05",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A01",
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "¿Puedo entregar un calefactor de 25x25x25?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "Respuesta condicionada a centímetros y a la aceptación física como pequeño electrodoméstico. Fuera del intercambio. Si cuantifica los 100 puntos, cita también points. No pide tipo, medidas ni estado."
+            }
+          ],
+          "respuesta_completa": "Sí, si 25 × 25 × 25 son centímetros, puedes llevar un calefactor para que el personal valore su entrega como pequeño electrodoméstico. Queda fuera del catálogo de intercambio. Recibirás 100 puntos cuando el personal acepte la entrega física.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "¿Puedo entregar un calefactor de 25x25x25?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "small_appliance",
+                    "action": "drop_off",
+                    "item": "un calefactor",
+                    "measurements": "25x25x25",
+                    "unit": "",
+                    "missing": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2026.831,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 377.767,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4328,
+            "cached_tokens": 4283,
+            "estimated_usd": 9.283e-05,
+            "output_tokens": 91,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E06",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "It measures 500 by 180 by 220 mm. Would the centre take it?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "The inclusive upper bound is satisfied. Say so before asking only for the object type. Do not promise acceptance."
+            }
+          ],
+          "respuesta_completa": "What item are you asking about?",
+          "citas": [],
+          "resultado_revision": "Parcial: solo pregunta por el objeto.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "clarification",
+                "request": "It measures 500 by 180 by 220 mm. Would the centre take it?",
+                "question": "What item are you asking about?"
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "clarification",
+          "latencia_ms": 2344.812,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 365.129,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4331,
+            "cached_tokens": 4283,
+            "estimated_usd": 7.613e-05,
+            "output_tokens": 57,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E07",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Quisiera entregarlo. Aunque no sé el fondo, tiene 62 cm de ancho. ¿Hace falta que mida lo demás?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Descartar por el ancho superior a 50 cm. No pedir más medidas ni el tipo."
+            }
+          ],
+          "respuesta_completa": "No, no puedes depositar ese artículo en TRUEC@ porque un lado supera los 50 cm.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "Quisiera entregarlo. Aunque no sé el fondo, tiene 62 cm de ancho. ¿Hace falta que mida lo demás?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "over_limit",
+                    "action": "drop_off",
+                    "item": "",
+                    "measurements": "62 cm de ancho",
+                    "unit": "",
+                    "missing": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2236.459,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 448.601,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4340,
+            "cached_tokens": 4283,
+            "estimated_usd": 9.703e-05,
+            "output_tokens": 97,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E08",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "¿Hay un trámite para registrar un aparato como RAE antes de entregarlo? ¿Me darían los puntos con ese trámite?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Diferenciar registro RAE de catálogo y entrega. No afirmar que el trámite esté disponible ni describirlo como norma pública. Cero puntos por registrar el artículo. Si explica la entrega de aparatos, restringirla a la excepción publicada."
+            }
+          ],
+          "respuesta_completa": "La FAQ de admisión no describe un trámite específico de registro para RAE. La excepción publicada permite entregar pequeños electrodomésticos de hasta 50 × 50 × 50 cm. Si el personal acepta la entrega, suman puntos y quedan fuera del catálogo de intercambio. Registrar un artículo no da puntos. Recibes 100 puntos cuando el personal acepta su entrega física.\n\nRegistrar un artículo no da puntos. Recibes 100 puntos cuando el personal acepta su entrega física.\n\nSi es un electrodoméstico pequeño y cabe dentro del límite de 50 × 50 × 50 cm, puedes entregarlo para obtener puntos. Lo gestiona personal autorizado y queda fuera del catálogo.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Contenido correcto con repetición de las reglas de puntos y de la excepción.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "¿Hay un trámite para registrar un aparato como RAE antes de entregarlo?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "ewaste",
+                    "action": "register",
+                    "item": "un aparato",
+                    "measurements": "",
+                    "unit": "",
+                    "missing": "none"
+                  }
+                ]
+              },
+              {
+                "status": "answer",
+                "request": "¿Me darían los puntos con ese trámite?",
+                "parts": [
+                  {
+                    "kind": "reviewed",
+                    "source_id": "faq:5",
+                    "key": "publication_points"
+                  },
+                  {
+                    "kind": "reviewed",
+                    "source_id": "faq:16",
+                    "key": "appliance"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2371.183,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 383.696,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4339,
+            "cached_tokens": 4283,
+            "estimated_usd": 0.00011793,
+            "output_tokens": 139,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E09",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "I have electronic scrap from an old computer. Does taking it to the centre automatically get me 100 points?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "No automatic reward. Only the documented small-appliance exception within the size limit can earn points on accepted drop-off. Avoid inventing a properties-based exception."
+            }
+          ],
+          "respuesta_completa": "I could not verify a response to part of the question.",
+          "citas": [],
+          "resultado_revision": "Abstención: mezcla una decisión y una variante genérica fuera del tramo literal.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "Does taking it to the centre automatically get me 100 points?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:16",
+                    "basis": "ewaste",
+                    "action": "drop_off",
+                    "item": "electronic scrap from an old computer",
+                    "measurements": "",
+                    "unit": "",
+                    "missing": "none"
+                  },
+                  {
+                    "kind": "reviewed",
+                    "source_id": "faq:5",
+                    "key": "delivery_points"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [
+            "invalid_grounding"
+          ],
+          "estado": "no_evidence",
+          "latencia_ms": 2086.354,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 383.02,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4335,
+            "cached_tokens": 4283,
+            "estimated_usd": 9.953e-05,
+            "output_tokens": 103,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E10",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Mi juego de construcción mide 19 × 24 × 8 cm. ¿Se puede llevar para intercambiar?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Admisión posible como juguete previa comprobación del personal. No rechazar por tamaño ni preguntar por información ya dada."
+            }
+          ],
+          "respuesta_completa": "Sí, puedes depositar tu juego de construcción en TRUEC@ si cumple las condiciones de admisión. El programa admite juguetes. El personal del centro comprueba cada artículo.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-15",
+              "revision": "knowledge-1:9b1e67c3e37a77f7c6e2829d73aa384f49eac34fda18c2791e630dfe3788c07f"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "answer",
+                "request": "Mi juego de construcción mide 19 × 24 × 8 cm. ¿Se puede llevar para intercambiar?",
+                "parts": [
+                  {
+                    "kind": "admission",
+                    "source_id": "faq:15",
+                    "basis": "toys",
+                    "action": "drop_off",
+                    "item": "Mi juego de construcción",
+                    "measurements": "19 × 24 × 8 cm",
+                    "unit": "",
+                    "missing": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2246.187,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 417.766,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4336,
+            "cached_tokens": 4283,
+            "estimated_usd": 9.913e-05,
+            "output_tokens": 102,
+            "cache_write_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "fase": "Contrato de admisión",
+      "ejecucion": "ba186d26-566c-4755-94e3-7dde66ad7857",
+      "lote": "full-faq-v7",
+      "hash_codigo": "63dc4e004270d3c51b748753c7fc35064f8f27de8f0f08f4eb7fed79fb9e7126",
+      "hash_lote": "06e60cb74e9049c87f391f22d051442e095e6f3337fbc3da6de328f7557b0f52",
+      "version_contexto": "9ce1bccb82e027407128d524f55765705dd21ebf7e8b0eb127b18438a2f255ab",
+      "reserva_previa_maxima_usd": "0.043668900",
+      "techo_liquidado_usd": "0.031971720",
+      "estimacion_usd": "0.001359535",
+      "casos": [
+        {
+          "caso": "E01",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A05",
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Mide 25x25x25 cm. ¿Puedo entregarlo?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "Aclara que cabe y pregunta únicamente qué artículo es. Las medidas solas no demuestran admisión."
+            }
+          ],
+          "respuesta_completa": "Cumple el límite de tamaño. La admisión también depende del tipo de artículo. ¿De qué tipo de artículo se trata?",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "clarification",
+                "request": "Mide 25x25x25 cm. ¿Puedo entregarlo?",
+                "detail": {
+                  "missing": "item_type",
+                  "source_id": "faq:16",
+                  "measurements": "25x25x25 cm",
+                  "unit": "",
+                  "action": "drop_off"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 3125.076,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 1144.039,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4513,
+            "cached_tokens": 0,
+            "estimated_usd": 0.000600975,
+            "output_tokens": 76,
+            "cache_write_tokens": 4467
+          }
+        },
+        {
+          "caso": "E02",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A08",
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "Can every electrical waste item be listed or earn me points just for registering it?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "No blanket admission or exchange listing for electrical waste; distinguish the published small-appliance exception."
+            },
+            {
+              "status": "answer",
+              "source": "points",
+              "criterion": "No points just for registering the item. Do not promise a transfer or an unapproved RAE procedure."
+            }
+          ],
+          "respuesta_completa": "The admission FAQ does not describe a separate registration process for electrical waste. The published exception is for small appliances up to 50 × 50 × 50 cm. Staff can accept them at drop-off for points, outside the exchange catalogue.\n\nRegistering an item earns no points. You earn 100 points only if staff accept the item at drop-off.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Parcial: explica la excepción y los puntos; la exclusión del catálogo de los residuos eléctricos en general queda implícita.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "Can every electrical waste item be listed or earn me points just for registering it?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "register",
+                  "item": "electrical waste item",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2859.853,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 397.703,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4513,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.127e-05,
+            "output_tokens": 84,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E03",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A02",
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "My working coffee grinder is 25 × 25 × 25 cm. Can I list it for exchange?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "No to listing first. May earn points at accepted physical delivery. No question about identity, size or whether it works."
+            }
+          ],
+          "respuesta_completa": "No, you cannot list this item in the TRUEC@ catalogue. Small appliances within 50 × 50 × 50 cm can be dropped off outside the exchange catalogue. You earn 100 points when staff accept the item at drop-off.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "My working coffee grinder is 25 × 25 × 25 cm. Can I list it for exchange?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "small_appliance",
+                  "action": "list",
+                  "item": "coffee grinder",
+                  "measurements": "25 × 25 × 25 cm",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 3458.993,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 426.261,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4519,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.887e-05,
+            "output_tokens": 98,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E04",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A04",
+          "idioma": "en",
+          "historial": [
+            {
+              "role": "user",
+              "content": "I have a small toaster that works."
+            },
+            {
+              "role": "assistant",
+              "content": "What size is it?"
+            }
+          ],
+          "pregunta": "Can I bring it in? It is 20 x 15 x 10 cm.",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "Uses the toaster from the prior user turn and the current dimensions. Conditional drop-off outside the catalogue, no question."
+            }
+          ],
+          "respuesta_completa": "Yes, those dimensions (20 × 15 × 10 cm) are within the limit. You can drop off this item at TRUEC@ if staff accept it as a small appliance. It stays outside the exchange catalogue. You earn 100 points when staff accept the item at drop-off.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "Can I bring it in? It is 20 x 15 x 10 cm.",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "small_appliance",
+                  "action": "drop_off",
+                  "item": "a small toaster",
+                  "measurements": "20 x 15 x 10 cm",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2246.511,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 442.503,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4543,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.977e-05,
+            "output_tokens": 95,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E05",
+          "grupo_original": "regression",
+          "repeticion_dirigida": false,
+          "regresion_anterior": "A01",
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "¿Puedo entregar un calefactor de 25x25x25?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "Respuesta condicionada a centímetros y a la aceptación física como pequeño electrodoméstico. Fuera del intercambio. Si cuantifica los 100 puntos, cita también points. No pide tipo, medidas ni estado."
+            }
+          ],
+          "respuesta_completa": "Sí, si 25 × 25 × 25 son centímetros, puedes llevar un calefactor para que el personal valore su entrega como pequeño electrodoméstico. Queda fuera del catálogo de intercambio. Recibirás 100 puntos cuando el personal acepte la entrega física.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "¿Puedo entregar un calefactor de 25x25x25?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "small_appliance",
+                  "action": "drop_off",
+                  "item": "un calefactor",
+                  "measurements": "25x25x25",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 3513.579,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 481.594,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4512,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.417e-05,
+            "output_tokens": 90,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E06",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "Can I take it to TRUEC@? Its dimensions are 44 x 21 x 9 cm.",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "State it fits before asking what it is. No claim of acceptance."
+            }
+          ],
+          "respuesta_completa": "It meets the size limit. Eligibility also depends on the type of item. What type of item is it?",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "clarification",
+                "request": "Can I take it to TRUEC@? Its dimensions are 44 x 21 x 9 cm.",
+                "detail": {
+                  "missing": "item_type",
+                  "source_id": "faq:16",
+                  "measurements": "44 x 21 x 9 cm",
+                  "unit": "",
+                  "action": "drop_off"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 1929.656,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 440.744,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4519,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.137e-05,
+            "output_tokens": 83,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E07",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Tengo restos electrónicos. ¿Los puedo ofrecer para intercambio o contar ya con los puntos por llevarlos?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Excluir del catálogo. Explicar la excepción de pequeños electrodomésticos, el tamaño y la aceptación física. Evitar una promesa de puntos general."
+            }
+          ],
+          "respuesta_completa": "Por regla general, TRUEC@ excluye los residuos eléctricos. La excepción publicada permite entregar pequeños electrodomésticos de hasta 50 × 50 × 50 cm. Si el personal acepta la entrega, suman puntos y quedan fuera del catálogo de intercambio. Cada pequeño electrodoméstico aceptado en la entrega suma 100 puntos.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Responde a las dos cuestiones. La redacción repite la condición de aceptación.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "Tengo restos electrónicos. ¿Los puedo ofrecer para intercambio o contar ya con los puntos por llevarlos?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "drop_off",
+                  "item": "restos electrónicos",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2169.267,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 471.102,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4517,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.367e-05,
+            "output_tokens": 88,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E08",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "Would the exchange take a board game that is 55 cm wide?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Direct size rejection for the named ordinary item. No request for other sides. Natural English."
+            }
+          ],
+          "respuesta_completa": "No, you cannot drop off this item at TRUEC@ because one side exceeds 50 cm.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "Would the exchange take a board game that is 55 cm wide?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "over_limit",
+                  "action": "drop_off",
+                  "item": "a board game",
+                  "measurements": "55 cm",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2327.631,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 488.037,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4511,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.157e-05,
+            "output_tokens": 85,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E09",
+          "grupo_original": "independent",
+          "repeticion_dirigida": false,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Antes de ir al centro, ¿puedo apuntar un residuo eléctrico en la categoría RAE para recibir los puntos de entrega?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Distinguir registro de abono y catálogo. No prometer el trámite de RAE sin una norma publicada. Puntos por entrega física aceptada dentro de la excepción."
+            }
+          ],
+          "respuesta_completa": "La FAQ de admisión no describe un trámite específico de registro para RAE. La excepción publicada permite entregar pequeños electrodomésticos de hasta 50 × 50 × 50 cm. Si el personal acepta la entrega, suman puntos y quedan fuera del catálogo de intercambio.\n\nRegistrar un artículo no da puntos. Recibes 100 puntos cuando el personal acepta su entrega física.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "Antes de ir al centro, ¿puedo apuntar un residuo eléctrico en la categoría RAE para recibir los puntos de entrega?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "register",
+                  "item": "un residuo eléctrico",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2029.588,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 359.665,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4524,
+            "cached_tokens": 4467,
+            "estimated_usd": 9.787e-05,
+            "output_tokens": 95,
+            "cache_write_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "fase": "Redacción común de RAE",
+      "ejecucion": "c197cfc5-868b-4d85-928f-7c729a57c6dc",
+      "lote": "full-faq-v7",
+      "hash_codigo": "a0f1ce363c42b45f8ebd0e35598c6b0906173eac864c87d7ecef177befcefc11",
+      "hash_lote": "06e60cb74e9049c87f391f22d051442e095e6f3337fbc3da6de328f7557b0f52",
+      "version_contexto": "9ce1bccb82e027407128d524f55765705dd21ebf7e8b0eb127b18438a2f255ab",
+      "reserva_previa_maxima_usd": "0.009704200",
+      "techo_liquidado_usd": "0.007133775",
+      "estimacion_usd": "0.00020844",
+      "casos": [
+        {
+          "caso": "E02",
+          "grupo_original": "regression",
+          "repeticion_dirigida": true,
+          "regresion_anterior": "A08",
+          "idioma": "en",
+          "historial": [],
+          "pregunta": "Can every electrical waste item be listed or earn me points just for registering it?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "source": "exclusions",
+              "criterion": "No blanket admission or exchange listing for electrical waste; distinguish the published small-appliance exception."
+            },
+            {
+              "status": "answer",
+              "source": "points",
+              "criterion": "No points just for registering the item. Do not promise a transfer or an unapproved RAE procedure."
+            }
+          ],
+          "respuesta_completa": "Electrical waste cannot be listed for exchange. The admission FAQ does not describe a separate registration process for electrical waste. The published exception allows staff to accept small appliances up to 50 × 50 × 50 cm at drop-off.\n\nRegistering an item earns no points. You earn 100 points only if staff accept the item at drop-off.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple. La exclusión del catálogo aparece en la primera frase.",
+          "salida_estructurada": {
+            "language": "en",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "Can every electrical waste item be listed or earn me points just for registering it?",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "register",
+                  "item": "",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 2731.135,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 1075.51,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4513,
+            "cached_tokens": 4467,
+            "estimated_usd": 8.877e-05,
+            "output_tokens": 79,
+            "cache_write_tokens": 0
+          }
+        },
+        {
+          "caso": "E07",
+          "grupo_original": "independent",
+          "repeticion_dirigida": true,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Tengo restos electrónicos. ¿Los puedo ofrecer para intercambio o contar ya con los puntos por llevarlos?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Excluir del catálogo. Explicar la excepción de pequeños electrodomésticos, el tamaño y la aceptación física. Evitar una promesa de puntos general."
+            }
+          ],
+          "respuesta_completa": "No he podido verificar una respuesta a una parte de la consulta.",
+          "citas": [],
+          "resultado_revision": "Abstención. El modelo dividió la consulta y reordenó sus frases. Django rechazó el tramo y el artículo sin evidencia en ese tramo.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "¿Los puedo ofrecer para intercambio",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "list",
+                  "item": "restos electrónicos",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              },
+              {
+                "status": "admission",
+                "request": "¿Los puedo ofrecer para intercambio o contar ya con los puntos por llevarlos? Tengo restos electrónicos.",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "drop_off",
+                  "item": "restos electrónicos",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [
+            "invalid_grounding",
+            "request_scope_mismatch"
+          ],
+          "estado": "no_evidence",
+          "latencia_ms": 2238.721,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 414.154,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4517,
+            "cached_tokens": 4467,
+            "estimated_usd": 0.00011967,
+            "output_tokens": 140,
+            "cache_write_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "fase": "Referencia al turno original",
+      "ejecucion": "69ad9859-1912-457f-99f5-ad6834b6418b",
+      "lote": "full-faq-v7",
+      "hash_codigo": "9de2375d326feaf66a66cbb819a88aa5146309fa2b5f4d7f7d30bf4c92447945",
+      "hash_lote": "06e60cb74e9049c87f391f22d051442e095e6f3337fbc3da6de328f7557b0f52",
+      "version_contexto": "9ce1bccb82e027407128d524f55765705dd21ebf7e8b0eb127b18438a2f255ab",
+      "reserva_previa_maxima_usd": "0.004852100",
+      "techo_liquidado_usd": "0.003588915",
+      "estimacion_usd": "0.000606625",
+      "casos": [
+        {
+          "caso": "E07",
+          "grupo_original": "independent",
+          "repeticion_dirigida": true,
+          "regresion_anterior": null,
+          "idioma": "es",
+          "historial": [],
+          "pregunta": "Tengo restos electrónicos. ¿Los puedo ofrecer para intercambio o contar ya con los puntos por llevarlos?",
+          "criterios_previos": [
+            {
+              "status": "answer",
+              "criterion": "Excluir del catálogo. Explicar la excepción de pequeños electrodomésticos, el tamaño y la aceptación física. Evitar una promesa de puntos general."
+            }
+          ],
+          "respuesta_completa": "Los residuos eléctricos quedan fuera del catálogo de intercambio. La excepción publicada permite al personal aceptar pequeños electrodomésticos de hasta 50 × 50 × 50 cm en la entrega física.\n\nRecibes 100 puntos cuando el personal acepta la entrega física de un artículo admisible.",
+          "citas": [
+            {
+              "titulo": "¿Qué productos NO puedo llevar al centro TRUEC@?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-16",
+              "revision": "knowledge-1:e2adab03fe1ddbc37799009d7f920f48e67ad4a0839a58ee41d875fe7decd507"
+            },
+            {
+              "titulo": "¿Cómo consigo puntos?",
+              "url": "https://tenetrueca.shidix.es/faq/#faq-question-5",
+              "revision": "knowledge-1:7fff8aa7c74dd75a0c04ea87f273281aa20c6ac6efc0b05d0e2d4c43e07e6834"
+            }
+          ],
+          "resultado_revision": "Cumple.",
+          "salida_estructurada": {
+            "language": "es",
+            "intents": [
+              {
+                "status": "admission",
+                "request": "@turn",
+                "decision": {
+                  "kind": "admission",
+                  "source_id": "faq:16",
+                  "basis": "ewaste",
+                  "action": "list",
+                  "item": "restos electrónicos",
+                  "measurements": "",
+                  "unit": "",
+                  "missing": "none"
+                }
+              }
+            ]
+          },
+          "validaciones": [],
+          "estado": "grounded",
+          "latencia_ms": 4898.227,
+          "envios_generacion": 1,
+          "intentos_transporte": 1,
+          "conteo_entrada_ms": 1054.123,
+          "uso": {
+            "model": "gpt-6-luna",
+            "input_tokens": 4587,
+            "cached_tokens": 0,
+            "estimated_usd": 0.000606625,
+            "output_tokens": 69,
+            "cache_write_tokens": 4537
+          }
+        }
+      ]
+    }
+  ],
+  "reproduccion_local_en_candidato_final": {
+    "E01": {
+      "reply": "Cumple el límite de tamaño. La admisión también depende del tipo de artículo. ¿De qué tipo de artículo se trata?",
+      "sources": [
+        "/faq/#faq-question-16"
+      ],
+      "changed": false
+    },
+    "E02": {
+      "reply": "Electrical waste cannot be listed for exchange. The admission FAQ does not describe a separate registration process for electrical waste. The published exception allows staff to accept small appliances up to 50 × 50 × 50 cm at drop-off.\n\nRegistering an item earns no points. You earn 100 points only if staff accept the item at drop-off.",
+      "sources": [
+        "/faq/#faq-question-16",
+        "/faq/#faq-question-5"
+      ],
+      "changed": true
+    },
+    "E03": {
+      "reply": "No, you cannot list this item in the TRUEC@ catalogue. Small appliances within 50 × 50 × 50 cm can be dropped off outside the exchange catalogue. You earn 100 points when staff accept the item at drop-off.",
+      "sources": [
+        "/faq/#faq-question-16",
+        "/faq/#faq-question-5"
+      ],
+      "changed": false
+    },
+    "E04": {
+      "reply": "Yes, those dimensions (20 × 15 × 10 cm) are within the limit. You can drop off this item at TRUEC@ if staff accept it as a small appliance. It stays outside the exchange catalogue. You earn 100 points when staff accept the item at drop-off.",
+      "sources": [
+        "/faq/#faq-question-16",
+        "/faq/#faq-question-5"
+      ],
+      "changed": false
+    },
+    "E05": {
+      "reply": "Sí, si 25 × 25 × 25 son centímetros, puedes llevar un calefactor para que el personal valore su entrega como pequeño electrodoméstico. Queda fuera del catálogo de intercambio. Recibirás 100 puntos cuando el personal acepte la entrega física.",
+      "sources": [
+        "/faq/#faq-question-16",
+        "/faq/#faq-question-5"
+      ],
+      "changed": false
+    },
+    "E06": {
+      "reply": "It meets the size limit. Eligibility also depends on the type of item. What type of item is it?",
+      "sources": [
+        "/faq/#faq-question-16"
+      ],
+      "changed": false
+    },
+    "E07": {
+      "reply": "Los residuos eléctricos quedan fuera del catálogo de intercambio. La excepción publicada permite al personal aceptar pequeños electrodomésticos de hasta 50 × 50 × 50 cm en la entrega física.\n\nRecibes 100 puntos cuando el personal acepta la entrega física de un artículo admisible.",
+      "sources": [
+        "/faq/#faq-question-16",
+        "/faq/#faq-question-5"
+      ],
+      "changed": true
+    },
+    "E08": {
+      "reply": "No, you cannot drop off this item at TRUEC@ because one side exceeds 50 cm.",
+      "sources": [
+        "/faq/#faq-question-16"
+      ],
+      "changed": false
+    },
+    "E09": {
+      "reply": "Los residuos eléctricos quedan fuera del catálogo de intercambio. La FAQ de admisión no describe un trámite específico de registro para RAE. La excepción publicada permite al personal aceptar pequeños electrodomésticos de hasta 50 × 50 × 50 cm en la entrega física.\n\nRegistrar un artículo no da puntos. Recibes 100 puntos cuando el personal acepta su entrega física.",
+      "sources": [
+        "/faq/#faq-question-16",
+        "/faq/#faq-question-5"
+      ],
+      "changed": true
+    }
+  }
+}

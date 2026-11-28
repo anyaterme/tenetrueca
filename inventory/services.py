@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from audit.models import AuditEvent
-from catalog.models import ReusableObject, catalog_readiness_errors
+from catalog.models import Destination, ReusableObject, catalog_readiness_errors
 from core.permissions import allowed_reception_centers, scope_publications
 from inventory.models import InventoryItem, ReceptionInspection
 from operations.models import Operation
@@ -31,7 +31,7 @@ def _deposit_operation(*, inventory_item, operator, inspection):
             'center': inventory_item.center,
             'occurred_at': inspection.inspected_at,
             'notes': 'Objeto recibido y aceptado físicamente.',
-            'metadata': {'inspection_id': inspection.pk},
+            'metadata': {'inspection_id': inspection.pk, 'destination': inventory_item.receipt_destination},
         },
     )
     return operation
@@ -47,6 +47,7 @@ def inspect_reception(
     condition,
     internal_location='',
     notes='',
+    previous_inspection=None,
 ):
     if not allowed_reception_centers(operator).filter(pk=center.pk).exists():
         raise PermissionDenied
@@ -59,7 +60,7 @@ def inspect_reception(
 
     publications = scope_publications(
         operator,
-        Publication.objects.select_for_update().select_related(
+        Publication.objects.select_for_update(of=('self',)).select_related(
             'submitter',
             'category',
         ),
@@ -92,6 +93,15 @@ def inspect_reception(
         )
         return accepted.inventory_item, accepted, False
 
+    last = publication.reception_inspections.order_by('-pk').first()
+    if last and (previous_inspection is None or previous_inspection != last.pk):
+        if (decision == ReceptionInspection.Decision.REJECT and last.operator_id == operator.pk
+                and last.center_id == center.pk and last.condition == condition
+                and last.notes == notes and last.internal_location == internal_location):
+            return None, last, False
+        if previous_inspection is not None:
+            raise ValidationError('Ya se registró otra inspección. Actualiza la página antes de continuar.')
+
     inspected_at = timezone.now()
     if decision == ReceptionInspection.Decision.REJECT:
         inspection = ReceptionInspection.objects.create(
@@ -115,6 +125,7 @@ def inspect_reception(
             metadata={
                 'inspection_id': inspection.pk,
                 'center_id': center.pk,
+                'destination': publication.category.destination,
                 'condition': condition,
                 'notes': notes,
             },
@@ -142,7 +153,9 @@ def inspect_reception(
         category=publication.category.name,
         category_node=publication.category,
         condition=condition,
-        status=ReusableObject.Status.AVAILABLE,
+        receipt_destination=publication.category.destination,
+        status=(ReusableObject.Status.TRANSFER if publication.category.destination == Destination.RECYCLING
+                else ReusableObject.Status.AVAILABLE),
         internal_location=internal_location,
         received_at=inspected_at,
         validated_at=inspected_at,
@@ -170,6 +183,7 @@ def inspect_reception(
         before=None,
         after={
             'status': inventory_item.status,
+            'destination': inventory_item.receipt_destination,
             'publication_id': publication.pk,
             'center_id': center.pk,
         },

@@ -61,7 +61,16 @@ class Publication(TimeStampedModel):
 
     def clean(self):
         super().clean()
-        if not self._state.adding or not self.category_id:
+        previous = None
+        if not self._state.adding:
+            previous = Publication.objects.filter(pk=self.pk).values(
+                'category_id', 'category__destination', 'status'
+            ).first()
+            if previous and previous['category_id'] == self.category_id:
+                return
+            if self.reception_inspections.filter(decision='accepted').exists():
+                raise ValidationError({'category': 'Una entrega aceptada conserva su categoría original.'})
+        if not self.category_id:
             return
         category = (
             self._meta.get_field('category')
@@ -69,10 +78,16 @@ class Publication(TimeStampedModel):
             .filter(pk=self.category_id)
             .first()
         )
+        if (category and previous and previous['status'] == self.Status.APPROVED
+                and previous['category__destination'] != category.destination):
+            raise ValidationError({'category': 'Un cambio de destino requiere volver a revisar la propuesta.'})
         if category is not None and not category.is_available_for_publication():
             raise ValidationError({'category': 'Selecciona una categoría activa.'})
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        if not self._state.adding:
+            Publication.objects.select_for_update().only('pk').get(pk=self.pk)
         self.full_clean()
         return super().save(*args, **kwargs)
 

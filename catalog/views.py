@@ -201,7 +201,7 @@ def favorite_add(request, reference):
 @login_required
 @require_POST
 def favorite_remove(request, reference):
-    item = get_object_or_404(InventoryItem, reference=reference)
+    item = get_object_or_404(InventoryItem.objects.for_exchange(), reference=reference)
     Favorite.objects.filter(user=request.user, reusable_object=item).delete()
     messages.success(request, 'Objeto eliminado de tus favoritos.')
     return _favorite_redirect(request, item)
@@ -210,7 +210,7 @@ def favorite_remove(request, reference):
 @login_required
 def favorite_list(request):
     favorites = (
-        Favorite.objects.filter(user=request.user)
+        Favorite.objects.filter(user=request.user, reusable_object__in=InventoryItem.objects.for_exchange())
         .select_related(
             'reusable_object',
             'reusable_object__center',

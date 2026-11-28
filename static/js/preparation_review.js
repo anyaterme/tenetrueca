@@ -283,6 +283,7 @@
         if (!isApplicable(row.dataset)) return;
         row.querySelector('[data-suggestion-check]').checked = true; row.querySelector('[data-suggestion-discard]').checked = false; syncRow(row); count++;
       });
+      form.dispatchEvent(new Event('publication:category-changed'));
       dirty = true; announce('Se han aceptado ' + count + ' sustituciones aplicables. Revisa individualmente el nombre, la información pendiente y las fotografías.'); return;
     }
     if (!validateSelection()) { event.preventDefault(); return; }

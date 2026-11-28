@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models import F, Prefetch
 from django.db.models.functions import Lower, Trim
 from django.utils import timezone
@@ -8,7 +8,14 @@ from django.utils import timezone
 from core.models import ActiveModel, TimeStampedModel
 
 
+class Destination(models.TextChoices):
+    EXCHANGE = 'exchange', 'Intercambio'
+    RECYCLING = 'recycling', 'Transferencia RAE'
+
+
 class Category(ActiveModel):
+    destination = models.CharField(max_length=12, choices=Destination.choices, default=Destination.EXCHANGE)
+
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True)
     description = models.TextField(blank=True)
@@ -50,6 +57,13 @@ class Category(ActiveModel):
 
     def clean(self):
         super().clean()
+        if self.pk and Category.objects.filter(pk=self.pk).exclude(destination=self.destination).exists():
+            if self.publications.exists() or self.legacy_objects.exists():
+                raise ValidationError({'destination': 'Una categoría usada conserva su destino histórico.'})
+        if self.parent_id and self.parent.destination == Destination.RECYCLING and self.destination != Destination.RECYCLING:
+            raise ValidationError({'destination': 'Las subcategorías de transferencia deben conservar ese destino.'})
+        if self.pk and self.destination == Destination.RECYCLING and self.children.exclude(destination=self.destination).exists():
+            raise ValidationError({'destination': 'Hay subcategorías con otro destino.'})
         ancestor = self.parent
         visited = {self.pk} if self.pk else set()
         while ancestor is not None:
@@ -58,7 +72,10 @@ class Category(ActiveModel):
             visited.add(ancestor.pk)
             ancestor = ancestor.parent
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        if not self._state.adding:
+            Category.objects.select_for_update().only('pk').get(pk=self.pk)
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -66,11 +83,11 @@ class Category(ActiveModel):
         return self.name
 
 
-def public_category_ids():
+def publication_category_ids(*, exchange_only=False):
     categories = {
-        category_id: {'parent_id': parent_id, 'is_active': is_active}
-        for category_id, parent_id, is_active in Category.objects.values_list(
-            'id', 'parent_id', 'is_active'
+        category_id: {'parent_id': parent_id, 'is_active': active and (not exchange_only or destination == Destination.EXCHANGE)}
+        for category_id, parent_id, active, destination in Category.objects.values_list(
+            'id', 'parent_id', 'is_active', 'destination'
         )
     }
     public_ids = []
@@ -87,6 +104,10 @@ def public_category_ids():
             if current_id is None:
                 public_ids.append(category_id)
     return public_ids
+
+
+def public_category_ids():
+    return publication_category_ids(exchange_only=True)
 
 
 def catalog_readiness_errors(publication, center):
@@ -121,8 +142,13 @@ class Tag(ActiveModel):
 
 
 class ReusableObjectQuerySet(models.QuerySet):
+    def for_exchange(self):
+        return self.filter(receipt_destination=Destination.EXCHANGE).exclude(
+            category_node__destination=Destination.RECYCLING
+        ).exclude(publication__category__destination=Destination.RECYCLING)
+
     def available(self):
-        return self.filter(status='available').exclude(reservations__status='active')
+        return self.for_exchange().filter(status='available').exclude(reservations__status='active')
 
     def public_catalog(self):
         return (
@@ -172,6 +198,7 @@ class ReusableObject(TimeStampedModel):
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pendiente de revisión'
         PENDING_VALIDATION = 'pending_validation', 'Pendiente de validación física'
+        TRANSFER = 'transfer', 'Recibido para transferencia'
         AVAILABLE = 'available', 'Disponible'
         RESERVED = 'reserved', 'Reservado'
         DELIVERED = 'delivered', 'Entregado'
@@ -215,6 +242,8 @@ class ReusableObject(TimeStampedModel):
     dimensions = models.JSONField(default=dict, blank=True)
     internal_location = models.CharField(max_length=120, blank=True)
     received_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    receipt_destination = models.CharField(max_length=12, choices=Destination.choices,
+                                           default=Destination.EXCHANGE, editable=False)
     validated_at = models.DateTimeField(null=True, blank=True)
     validated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -254,6 +283,17 @@ class ReusableObject(TimeStampedModel):
 
     def clean(self):
         super().clean()
+        if self.receipt_destination == Destination.RECYCLING and self.status != self.Status.TRANSFER:
+            raise ValidationError({'status': 'Una entrega para transferencia debe permanecer fuera del intercambio.'})
+        if self.pk:
+            previous = ReusableObject.objects.filter(pk=self.pk).values(
+                'receipt_destination', 'category_node_id', 'publication_id'
+            ).first()
+            if previous and previous['receipt_destination'] != self.receipt_destination:
+                raise ValidationError('El destino registrado en la recepción es definitivo.')
+            if previous and (previous['category_node_id'], previous['publication_id']) != (self.category_node_id, self.publication_id):
+                if self.reception_inspections.filter(decision='accepted').exists():
+                    raise ValidationError('La recepción aceptada conserva su categoría y publicación originales.')
         if not self.publication_id:
             return
 

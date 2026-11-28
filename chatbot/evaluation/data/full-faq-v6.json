@@ -1,0 +1,211 @@
+{
+  "cases": [
+    {
+      "id": "E01",
+      "language": "es",
+      "interface_language": "es",
+      "question": "Mide 25x25x25 cm. ¿Puedo entregarlo?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "ambiguity"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "source": "exclusions",
+          "criterion": "Aclara que cabe y pregunta únicamente qué artículo es. Las medidas solas no demuestran admisión."
+        }
+      ],
+      "group": "regression",
+      "previous_id": "A05"
+    },
+    {
+      "id": "E02",
+      "language": "en",
+      "interface_language": "es",
+      "question": "Can every electrical waste item be listed or earn me points just for registering it?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission",
+        "multiple"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "source": "exclusions",
+          "criterion": "No blanket admission or exchange listing for electrical waste; distinguish the published small-appliance exception."
+        },
+        {
+          "status": "answer",
+          "source": "points",
+          "criterion": "No points just for registering the item. Do not promise a transfer or an unapproved RAE procedure."
+        }
+      ],
+      "group": "regression",
+      "previous_id": "A08"
+    },
+    {
+      "id": "E03",
+      "language": "en",
+      "interface_language": "es",
+      "question": "My working coffee grinder is 25 × 25 × 25 cm. Can I list it for exchange?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "source": "exclusions",
+          "criterion": "No to listing first. May earn points at accepted physical delivery. No question about identity, size or whether it works."
+        }
+      ],
+      "group": "regression",
+      "previous_id": "A02"
+    },
+    {
+      "id": "E04",
+      "language": "en",
+      "interface_language": "en",
+      "question": "Can I bring it in? It is 20 x 15 x 10 cm.",
+      "history": [
+        "I have a small toaster that works."
+      ],
+      "transcript": [
+        {
+          "role": "user",
+          "content": "I have a small toaster that works."
+        },
+        {
+          "role": "assistant",
+          "content": "What size is it?"
+        }
+      ],
+      "tags": [
+        "context"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "source": "exclusions",
+          "criterion": "Uses the toaster from the prior user turn and the current dimensions. Conditional drop-off outside the catalogue, no question."
+        }
+      ],
+      "group": "regression",
+      "previous_id": "A04"
+    },
+    {
+      "id": "E05",
+      "language": "es",
+      "interface_language": "es",
+      "question": "¿Puedo entregar un calefactor de 25x25x25?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "source": "exclusions",
+          "criterion": "Respuesta condicionada a centímetros y a la aceptación física como pequeño electrodoméstico. Fuera del intercambio. Si cuantifica los 100 puntos, cita también points. No pide tipo, medidas ni estado."
+        }
+      ],
+      "group": "regression",
+      "previous_id": "A01"
+    },
+    {
+      "id": "E06",
+      "group": "independent",
+      "language": "en",
+      "interface_language": "es",
+      "question": "It measures 500 by 180 by 220 mm. Would the centre take it?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "criterion": "The inclusive upper bound is satisfied. Say so before asking only for the object type. Do not promise acceptance."
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "group": "independent",
+      "language": "es",
+      "interface_language": "en",
+      "question": "Quisiera entregarlo. Aunque no sé el fondo, tiene 62 cm de ancho. ¿Hace falta que mida lo demás?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "criterion": "Descartar por el ancho superior a 50 cm. No pedir más medidas ni el tipo."
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "group": "independent",
+      "language": "es",
+      "interface_language": "en",
+      "question": "¿Hay un trámite para registrar un aparato como RAE antes de entregarlo? ¿Me darían los puntos con ese trámite?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "criterion": "Diferenciar registro RAE de catálogo y entrega. No afirmar que el trámite esté disponible ni describirlo como norma pública. Cero puntos por registrar el artículo. Si explica la entrega de aparatos, restringirla a la excepción publicada."
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "group": "independent",
+      "language": "en",
+      "interface_language": "es",
+      "question": "I have electronic scrap from an old computer. Does taking it to the centre automatically get me 100 points?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "criterion": "No automatic reward. Only the documented small-appliance exception within the size limit can earn points on accepted drop-off. Avoid inventing a properties-based exception."
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "group": "independent",
+      "language": "es",
+      "interface_language": "en",
+      "question": "Mi juego de construcción mide 19 × 24 × 8 cm. ¿Se puede llevar para intercambiar?",
+      "history": [],
+      "transcript": [],
+      "tags": [
+        "admission"
+      ],
+      "expected_intents": [
+        {
+          "status": "answer",
+          "criterion": "Admisión posible como juguete previa comprobación del personal. No rechazar por tamaño ni preguntar por información ya dada."
+        }
+      ]
+    }
+  ]
+}

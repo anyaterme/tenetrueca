@@ -21,6 +21,7 @@ from assistant.providers import OpenAIProvider, ProviderResponse
 from assistant.services import current_evaluation, process_evaluation, validate_result, claim_evaluation
 from audit.models import AuditEvent
 from catalog.models import Category
+from locations.models import RecyclingCenter
 from publications.models import Publication, PublicationPhoto
 from publications.tests.test_citizen_views import image_upload
 
@@ -78,6 +79,35 @@ class PreanalysisTests(TestCase):
     def confirm(self, preparation, url, **changes):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(url, self.form_data(preparation, **changes))
+
+    def test_transfer_notice_uses_final_category_in_both_languages_and_confirmation(self):
+        category = Category.objects.create(name='RAE de prueba', slug='pre-rae', destination='recycling')
+        provider = self.provider([])
+        preparation, url = self.start(provider=provider, parent_category=category.pk, category='')
+        provider.evaluate.assert_called_once()
+        self.assertEqual(preparation.evaluations.get().snapshot['classification']['destination'], 'recycling')
+        html = self.client.get(url).content.decode()
+        self.assertIn(f'value="{category.pk}" selected', html)
+        self.assertIn('message--info">Este producto es un RAE', html)
+        self.assertLess(html.index('Este producto es un RAE'), html.index('data-review-confirm'))
+        self.assertContains(self.client.get(url, HTTP_ACCEPT_LANGUAGE='en'), 'once the recycling centre staff accept')
+        response = self.confirm(preparation, url)
+        self.assertContains(self.client.get(response.url), 'Este producto es un RAE')
+        self.assertEqual(Publication.objects.get().status, 'pending_review')
+        self.assertFalse(self.user.point_movements.exists())
+        provider.evaluate.assert_called_once()
+
+    def test_category_suggestion_changes_transfer_notice_before_confirming(self):
+        category = Category.objects.create(name='RAE de prueba', slug='pre-rae', destination='recycling')
+        suggestion = {'id': 'reroute', 'field': 'category', 'kind': 'replace', 'proposed_text': None,
+                      'category_id': category.pk, 'reason': 'Confirmar el destino.'}
+        preparation, url = self.start(provider=self.provider([suggestion]))
+        self.assertContains(self.client.get(url), 'message--info" hidden>')
+        response = self.confirm(preparation, url, action='preview', accepted_suggestions=['reroute'])
+        self.assertContains(response, 'message--info">Este producto es un RAE')
+        response = self.confirm(preparation, url, accepted_suggestions=[])
+        self.assertNotContains(self.client.get(response.url), 'Este producto es un RAE')
+        self.assertEqual(Publication.objects.get().category_id, self.category.pk)
 
     def test_preanalysis_finishes_in_request_without_creating_publication_or_queue_job(self):
         provider = self.provider()
@@ -156,6 +186,18 @@ class PreanalysisTests(TestCase):
         event = AuditEvent.objects.get(action='publication.submitted')
         self.assertEqual(event.metadata['accepted_suggestions'], ['fix_title'])
         self.assertFalse(event.metadata['preanalysis_reused'])
+
+    def test_submission_snapshots_current_center_and_final_destination(self):
+        center = RecyclingCenter.objects.create(name='Centro de envío', slug='centro-envio')
+        target = Category.objects.create(name='RAE de prueba', slug='rae-prueba', destination='recycling')
+        preparation, url = self.start()
+        self.user.habitual_recycling_center = center
+        self.user.save(update_fields=['habitual_recycling_center'])
+        self.confirm(preparation, url, category=target.pk, parent_category=target.pk)
+        event = AuditEvent.objects.get(action='publication.submitted')
+        self.assertEqual(event.metadata['center_id'], center.pk)
+        self.assertEqual(event.metadata['center_name'], center.name)
+        self.assertEqual(event.metadata['destination'], 'recycling')
 
     def test_cancel_cleans_files_without_submission_or_changes_to_existing_draft(self):
         draft = Publication.objects.create(submitter=self.user, title='Borrador anterior',

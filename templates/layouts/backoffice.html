@@ -26,6 +26,11 @@
           {% endif %}
           {% if can_receive_objects %}
             <a href="{% url 'inventory:reception_queue' %}"{% if staff_section == 'reception' %} class="is-active" aria-current="page"{% endif %}>{% include "components/backoffice_icon.html" with name="package" %}<span>Recepción</span></a>
+          {% endif %}
+          {% if can_receive_objects or is_backoffice_administrator %}
+            <a href="{% url 'backoffice:rae_list' %}"{% if staff_section == 'rae' %} class="is-active" aria-current="page"{% endif %} aria-label="RAE" title="RAE">{% include "components/backoffice_icon.html" with name="bolt" %}<span>RAE</span></a>
+          {% endif %}
+          {% if can_receive_objects %}
             <a href="{% url 'backoffice:pickup_queue' %}"{% if staff_section == 'pickup' %} class="is-active" aria-current="page"{% endif %}>{% include "components/backoffice_icon.html" with name="qr" %}<span>Recogidas QR</span></a>
           {% endif %}
           {% if can_manage_faq %}<a href="{% url 'faq:manage_list' %}" aria-label="Preguntas frecuentes" title="Preguntas frecuentes"{% if staff_section == 'faq' %} class="is-active" aria-current="page"{% endif %}>{% include "components/backoffice_icon.html" with name="file-check" %}<span>Preguntas frecuentes</span></a>{% endif %}

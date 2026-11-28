@@ -34,7 +34,7 @@ def create_reservation_view(request, reference):
     if request.method != 'POST':
         raise Http404
 
-    item = get_object_or_404(InventoryItem.objects.only('pk', 'reference'), reference=reference)
+    item = get_object_or_404(InventoryItem.objects.for_exchange().only('pk', 'reference'), reference=reference)
     try:
         reservation = create_reservation(inventory_item_id=item.pk, user=request.user)
     except ValidationError as error:

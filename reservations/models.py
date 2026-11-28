@@ -84,6 +84,8 @@ class Reservation(TimeStampedModel):
         if self.status != self.Status.ACTIVE or not self.inventory_item_id:
             return
 
+        if not InventoryItem.objects.for_exchange().filter(pk=self.inventory_item_id).exists():
+            raise ValidationError({'inventory_item': 'El objeto no está disponible para reserva.'})
         item_data = (
             InventoryItem.objects.filter(pk=self.inventory_item_id)
             .values('status', 'owner_id', 'publication__submitter_id')

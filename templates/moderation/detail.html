@@ -18,6 +18,7 @@
         <dl class="review-data">
           <div><dt>Persona</dt><dd>{{ publication.submitter.get_full_name|default:publication.submitter.email }}</dd></div>
           <div><dt>Correo</dt><dd>{{ publication.submitter.email }}</dd></div>
+          <div><dt>Destino</dt><dd>{{ publication.category.get_destination_display }}</dd></div>
           <div><dt>Categoría</dt><dd>{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}</dd></div>
           <div><dt>Envío</dt><dd>{{ publication.submitted_at|date:"d/m/Y H:i" }}</dd></div>
         </dl>

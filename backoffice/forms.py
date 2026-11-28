@@ -4,6 +4,38 @@ from django.db import models
 from accounts.forms import AccessibleFieldsMixin
 from backoffice.models import StaffInvitation
 from locations.models import RecyclingCenter
+from publications.models import Publication
+
+
+class RaeFilterForm(forms.Form):
+    class Reception(models.TextChoices):
+        NOT_DUE = 'not_due', 'Aún no procede'
+        PENDING = 'pending', 'Pendiente de recepción'
+        REJECTED = 'rejected', 'Rechazada en la entrega'
+        ACCEPTED = 'accepted', 'Recibida'
+
+    q = forms.CharField(label='Artículo, ID de publicación o referencia', required=False, max_length=180)
+    center = forms.ModelChoiceField(label='Centro operativo', queryset=RecyclingCenter.objects.none(),
+                                    required=False, empty_label='Todos mis centros')
+    review = forms.ChoiceField(label='Estado de revisión', required=False, choices=[
+        ('', 'Todos'), *((s.value, s.label) for s in Publication.Status if s != Publication.Status.DRAFT),
+    ])
+    reception = forms.ChoiceField(label='Estado de recepción', required=False,
+                                  choices=[('', 'Todos'), *Reception.choices])
+    date_field = forms.ChoiceField(label='Filtrar fechas por', required=False,
+                                  choices=[('submission', 'Envío a revisión'), ('inspection', 'Inspección física')])
+    date_from = forms.DateField(label='Desde', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+    date_to = forms.DateField(label='Hasta', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+
+    def __init__(self, *args, centers, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['center'].queryset = centers
+
+    def clean(self):
+        data = super().clean()
+        if data.get('date_from') and data.get('date_to') and data['date_from'] > data['date_to']:
+            self.add_error('date_to', 'La fecha final debe ser igual o posterior a la inicial.')
+        return data
 
 
 class StaffInviteForm(AccessibleFieldsMixin, forms.Form):

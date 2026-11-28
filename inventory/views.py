@@ -14,6 +14,7 @@ from backoffice.center_filter import (
 from inventory.forms import ReceptionInspectionForm, ReceptionQueueFilterForm
 from inventory.models import ReceptionInspection
 from inventory.services import inspect_reception
+from catalog.models import Destination
 from publications.models import Publication, PublicationPhoto
 
 
@@ -120,12 +121,16 @@ def reception_detail(request, pk):
         accepted_item = None
     if accepted_inspection is not None:
         accepted_item = accepted_inspection.inventory_item
-    if (
-        accepted_item is not None
-        and not centers.filter(pk=accepted_item.center_id).exists()
-    ):
-        raise PermissionDenied
-    form = ReceptionInspectionForm(request.POST or None, centers=centers)
+    if accepted_item is not None:
+        center_id = accepted_item.center_id
+        if accepted_inspection and accepted_item.receipt_destination == Destination.RECYCLING:
+            center_id = accepted_inspection.center_id
+        if not centers.filter(pk=center_id).exists():
+            raise PermissionDenied
+    form = ReceptionInspectionForm(
+        request.POST or None, centers=centers,
+        initial={'previous_inspection': publication.staff_inspections[0].pk if publication.staff_inspections else 0},
+    )
 
     if request.method == 'POST' and accepted_item is None and form.is_valid():
         try:
@@ -137,6 +142,7 @@ def reception_detail(request, pk):
                 condition=form.cleaned_data['condition'],
                 internal_location=form.cleaned_data['internal_location'],
                 notes=form.cleaned_data['notes'],
+                previous_inspection=form.cleaned_data['previous_inspection'],
             )
         except ValidationError as error:
             for message in error.messages:
@@ -145,7 +151,9 @@ def reception_detail(request, pk):
             if inspection.decision == ReceptionInspection.Decision.ACCEPT:
                 messages.success(
                     request,
-                    'Recepción aceptada. El objeto ya está disponible en el catálogo.',
+                    ('Recepción aceptada para transferencia. Se han abonado 100 puntos.'
+                     if item.receipt_destination == 'recycling' else
+                     'Recepción aceptada. El objeto ya está disponible en el catálogo.'),
                 )
             else:
                 messages.success(request, 'Recepción rechazada y registrada en el historial.')

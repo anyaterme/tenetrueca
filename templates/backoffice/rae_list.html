@@ -1,0 +1,36 @@
+{% extends "layouts/backoffice.html" %}
+
+{% block title %}Seguimiento RAE · TRUEC@{% endblock %}
+{% block staff_breadcrumb %}RAE{% endblock %}
+{% block staff_title %}Seguimiento RAE{% endblock %}
+{% block staff_subtitle %}<p>Consulta los artículos enviados para transferencia y el historial de sus entregas.</p>{% endblock %}
+
+{% block staff_content %}
+  <form class="staff-filter" method="get">
+    {% for field in filter_form %}{% include "components/form_field.html" with field=field %}{% endfor %}
+    <div class="staff-filter__actions">
+      <button class="button button--primary" type="submit">Filtrar</button>
+      {% if request.GET %}<a href="{% url 'backoffice:rae_list' %}">Limpiar</a>{% endif %}
+    </div>
+  </form>
+  <div class="staff-results-heading"><h2>{{ paginator.count }} artículo{{ paginator.count|pluralize }}</h2></div>
+  {% if page_obj.object_list %}
+    <div class="staff-panel backoffice-table-wrap" role="region" aria-label="Listado RAE" tabindex="0">
+      <table class="backoffice-table">
+        <thead><tr><th scope="col">Artículo</th><th scope="col">Centro operativo</th><th scope="col">Revisión</th><th scope="col">Recepción</th><th scope="col">Último envío</th></tr></thead>
+        <tbody>
+          {% for p in page_obj %}
+            <tr>
+              <td><a href="{% url 'backoffice:rae_detail' p.pk %}">{{ p.title }}</a><small>#{{ p.pk }}{% if p.inventory_object %} · {{ p.inventory_object.reference }}{% endif %}</small>
+                {% if p.category.destination != 'recycling' %}<small>Destino actual · {{ p.category.get_destination_display }}</small>{% endif %}
+              </td>
+              <td>{% if p.inventory_object.receipt_destination == 'exchange' %}{{ p.inventory_object.center }}{% elif p.receiving_center_name %}{{ p.receiving_center_name }}{% elif p.inventory_object %}{{ p.inventory_object.center }}{% else %}{{ p.submitter.habitual_recycling_center|default:"Sin asignar" }}{% endif %}</td>
+              <td>{{ p.get_status_display }}</td><td>{{ p.reception_label }}</td><td>{{ p.submitted_at|date:"d/m/Y H:i"|default:"Sin constancia" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "components/staff_pagination.html" %}
+  {% else %}<div class="staff-empty" role="status"><h2>No hay artículos RAE con estos filtros</h2></div>{% endif %}
+{% endblock %}

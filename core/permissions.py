@@ -1,8 +1,11 @@
 from dataclasses import dataclass
 
-from django.db.models import Q
+from django.db.models import BigIntegerField, Case, OuterRef, Q, Subquery, When
+from django.db.models.functions import Coalesce
 
 from accounts.models import UserCenterAccess
+from catalog.models import Destination
+from inventory.models import ReceptionInspection
 from backoffice.permissions import user_can_manage_staff as has_staff_management_permission
 from core.roles import (
     ROLE_FUNCTIONAL_ADMIN,
@@ -75,22 +78,37 @@ def scope_queryset(user, queryset, *, center_lookup):
     return queryset
 
 
+def current_transfer():
+    return Q(category__destination=Destination.RECYCLING) | Q(
+        inventory_object__receipt_destination=Destination.RECYCLING
+    )
+
+
+def publication_operational_center():
+    accepted = ReceptionInspection.objects.filter(
+        publication_id=OuterRef('pk'), decision=ReceptionInspection.Decision.ACCEPT
+    )
+    return Coalesce(
+        Case(When(current_transfer(), then=Subquery(accepted.order_by().values('center_id')[:1]))),
+        'inventory_object__center_id', 'submitter__habitual_recycling_center_id',
+        output_field=BigIntegerField(),
+    )
+
+
 def scope_publications(user, queryset):
     """Scope publications using their operational center before/after reception."""
     scope = operational_scope(user)
     if scope.is_administrator:
         return queryset
+    queryset = queryset.alias(operational_center_id=publication_operational_center())
     if scope.is_manager:
         if scope.center is None:
             return queryset.none()
-        return queryset.filter(
-            Q(inventory_object__center=scope.center)
-            | Q(
-                inventory_object__isnull=True,
-                submitter__habitual_recycling_center=scope.center,
-            )
-        )
-    return queryset
+        return queryset.filter(operational_center_id=scope.center.pk)
+    # An earlier RAE submission must never restrict an ordinary exchange workflow.
+    return queryset.filter(
+        ~current_transfer() | Q(operational_center_id__in=allowed_reception_centers(user))
+    )
 
 
 def scope_reservations(user, queryset):

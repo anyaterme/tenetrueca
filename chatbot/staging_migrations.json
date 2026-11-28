@@ -26,6 +26,8 @@
   "catalog/migrations/0003_reusableobject_publication_and_more.py": "e05805fd495c9e32747a47d51a2e7c75b20ea4d6a3e81b8bf25533adff683ba6",
   "catalog/migrations/0004_category_catalog_category_slug_ci_unique.py": "4f730b9b0f0ddf77793881ccbbd6ed518e5f6f54d59930d571421717de40e20f",
   "catalog/migrations/0005_favorite.py": "ab835b0d55ad661246a8f842c5b4f9fac2c4a59fe2fe162bb3c2537b2e4ab8ff",
+  "catalog/migrations/0006_rae_destination.py": "97a92c4da742125ab4b3a287c580d99f6f5bcdb1439444f964bae7f18800c5ae",
+  "catalog/migrations/0007_seed_rae.py": "867aec3b9715dfa454b29c7282411ae7831de7800cb8f0c4be706d731919c90c",
   "catalog/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "chatbot/migrations/0001_initial.py": "b26b82735706646d66c41ac2db96ad23c038aec265b19a01d22f6d195419203e",
   "chatbot/migrations/0002_chatmessage_sources.py": "f07f48fdc2627b56e3b2ad0d849a17888fabfc7023a6baf5eb81b6a3fdaf3405",

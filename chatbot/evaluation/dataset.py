@@ -8,7 +8,7 @@ from .pricing import digest
 DATA = Path(__file__).parent / 'data'
 NATURAL_DATASETS = {'natural-v1', 'language-v1'}
 FULL_FAQ_DATASET = 'full-faq-v1'
-FULL_FAQ_DATASETS = {FULL_FAQ_DATASET, 'full-faq-v2', 'full-faq-v3', 'full-faq-v4'}
+FULL_FAQ_DATASETS = {FULL_FAQ_DATASET, 'full-faq-v2', 'full-faq-v3', 'full-faq-v4', 'full-faq-v5', 'full-faq-v6', 'full-faq-v7'}
 ALLOWED = {'phase2-v1', 'pilot-v1'} | FULL_FAQ_DATASETS | NATURAL_DATASETS
 
 

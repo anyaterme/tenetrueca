@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from audit.models import AuditEvent
-from catalog.models import Category
+from catalog.models import Category, Destination
 from core.permissions import scope_publications, user_can_moderate, user_can_receive
 from moderation.models import ModerationDecision
 from publications.forms import (
@@ -43,7 +43,7 @@ WITHDRAWABLE_STATUSES = {
 def _citizen_publications(user):
     return (
         Publication.objects.filter(submitter=user)
-        .select_related('category', 'category__parent')
+        .select_related('category', 'category__parent', 'inventory_object')
         .prefetch_related(
             Prefetch(
                 'photos',
@@ -64,6 +64,7 @@ def _publication_snapshot(publication):
         'title': publication.title,
         'description': publication.description,
         'category_id': publication.category_id,
+        'destination': publication.category.destination,
         'status': publication.status,
         'submitted_at': publication.submitted_at.isoformat() if publication.submitted_at else None,
         'withdrawn_at': publication.withdrawn_at.isoformat() if publication.withdrawn_at else None,
@@ -193,6 +194,10 @@ def publication_photo(request, photo_id):
     if not is_publicly_accessible and not user_can_review:
         raise Http404
 
+    return serve_publication_photo(photo, public=is_publicly_accessible)
+
+
+def serve_publication_photo(photo, *, public=False):
     try:
         file_handle = photo.image.storage.open(photo.image.name, 'rb')
     except (FileNotFoundError, OSError):
@@ -207,7 +212,7 @@ def publication_photo(request, photo_id):
     )
     response['X-Content-Type-Options'] = 'nosniff'
     response['Cache-Control'] = (
-        'public, max-age=3600' if is_publicly_accessible else 'private, no-store'
+        'public, max-age=3600' if public else 'private, no-store'
     )
     return response
 
@@ -245,11 +250,16 @@ def publication_list(request):
 def publication_detail(request, pk):
     publication = get_object_or_404(_citizen_publications(request.user), pk=pk)
     _attach_citizen_feedback([publication])
+    rejected_delivery = False
+    if publication.category.destination == Destination.RECYCLING and publication.status == Publication.Status.APPROVED:
+        rejected_delivery = (publication.reception_inspections.order_by('-inspected_at', '-pk')
+                             .values_list('decision', flat=True).first() == 'rejected')
     return render(
         request,
         'publications/publication_detail.html',
         {
             'publication': publication,
+            'rejected_delivery': rejected_delivery,
             'can_edit': publication.status in EDITABLE_STATUSES,
             'can_withdraw': publication.status in WITHDRAWABLE_STATUSES,
         },

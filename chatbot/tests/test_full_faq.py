@@ -28,9 +28,9 @@ class FullFAQTests(TestCase):
     def reviewed(self, key, source=None):
         return {'kind': 'reviewed', 'source_id': f'faq:{self.faqs[source or key].pk}', 'key': key}
 
-    def admission(self, source, basis, item='', action='drop_off'):
+    def admission(self, source, basis, item='', action='drop_off', *, missing='none', measurements='', unit=''):
         return {'kind': 'admission', 'source_id': f'faq:{self.faqs[source].pk}', 'basis': basis,
-                'item': item, 'action': action}
+                'item': item, 'action': action, 'missing': missing, 'measurements': measurements, 'unit': unit}
 
     def answer(self, question, *parts, language='es'):
         return FullOutput(language, (FullIntent('answer', question, parts),))
@@ -120,33 +120,246 @@ class FullFAQTests(TestCase):
              'El programa admite artículos deportivos.'),
             ('es', '¿Puedo publicar una camiseta?', 'una camiseta', 'exclusions', 'clothing', 'list',
              'No, no puedes publicar una camiseta en el catálogo de TRUEC@.', 'categoría de ropa'),
-            ('es', '¿Puedo depositar un pequeño electrodoméstico?', 'un pequeño electrodoméstico', 'exclusions',
-             'appliance_unspecified', 'drop_off', 'Depende del electrodoméstico.', '¿Qué tipo de electrodoméstico'),
-            ('es', '¿Puedo llevar un mueble?', 'un mueble', 'exclusions', 'size_unclear', 'drop_off',
-             'Depende del tipo de artículo y de sus medidas.', '¿Qué tipo de artículo es y cuánto mide'),
+            ('es', '¿Puedo depositar un electrodoméstico?', '', 'exclusions',
+             'small_appliance', 'drop_off', 'Depende del electrodoméstico.', '¿De qué tipo de artículo'),
+            ('es', '¿Puedo llevar un mueble?', '', 'exclusions', 'size_unclear', 'drop_off',
+             'Depende.', '¿De qué tipo de artículo'),
             ('es', '¿Puedo entregar una maleta de 80 cm de alto?', 'una maleta', 'exclusions', 'over_limit', 'drop_off',
              'No, no puedes depositar una maleta en TRUEC@ si alguna medida supera los 50 cm.', 'alto, al ancho y al fondo'),
             ('en', 'Can I drop off an armchair?', 'an armchair', 'exclusions', 'usually_oversize', 'drop_off',
-             'No, you cannot normally drop off an armchair at TRUEC@.', 'typically exceeds'),
+             'No, you cannot normally drop off this item at TRUEC@.', 'typically exceeds'),
             ('en', 'Could I bring a toy armchair for a doll?', 'a toy armchair', 'admission', 'toys', 'drop_off',
-             'Yes, you can drop off a toy armchair at TRUEC@ if it meets the admission requirements.', 'exchange accepts toys'),
+             'Yes, you can drop off this item at TRUEC@ if it meets the admission requirements.', 'exchange accepts toys'),
             ('en', 'May I bring a small toaster?', 'a small toaster', 'exclusions', 'small_appliance', 'drop_off',
-             'Yes, you can drop off a small toaster at TRUEC@ if it qualifies as a small appliance and fits within 50 × 50 × 50 cm.',
-             'outside the catalogue'),
+             'Yes, you can drop off this item at TRUEC@ if it qualifies as a small appliance and fits within 50 × 50 × 50 cm.',
+             'outside the exchange catalogue'),
             ('en', 'Can I list my toaster?', 'my toaster', 'exclusions', 'small_appliance', 'list',
-             'No, you cannot list your toaster in the TRUEC@ catalogue.', 'points at drop-off'),
+             'No, you cannot list this item in the TRUEC@ catalogue.', '100 points when staff accept'),
         )
         for lang, question, item, source, basis, action, opening, detail in cases:
             with self.subTest(question=question):
-                part = self.admission(source, basis, item, action)
+                part = self.admission(source, basis, item, action, missing='none' if item else 'item_type')
                 reply, provider = self.ask(question, self.answer(question, part, language=lang))
                 self.assertEqual(reply.outcome, 'grounded')
                 self.assertEqual(reply.text.split('. ', 1)[0] + '.', opening)
                 self.assertIn(detail, reply.text[len(opening):])
                 self.assertNotIn(self.faqs[source].answer, reply.text)
+                sources = [source, 'points'] if basis == 'small_appliance' else [source]
                 self.assertEqual([ref.public_url for ref in reply.references],
-                                 [f"{reverse('faq:public_list')}#faq-question-{self.faqs[source].pk}"])
+                                 [f"{reverse('faq:public_list')}#faq-question-{self.faqs[key].pk}" for key in sources])
                 provider.respond.assert_called_once()
+
+    def test_identified_appliance_uses_measurements_and_never_asks_again(self):
+        cases = (
+            ('es', '¿Puedo entregar un calefactor de 25x25x25?', 'un calefactor', '25x25x25',
+             'item_type', 'Sí, si 25 × 25 × 25 son centímetros', '100 puntos'),
+            ('en', 'Can I drop off my working coffee grinder measuring 50 × 50 × 50 cm?',
+             'my working coffee grinder', '50 × 50 × 50 cm', 'dimensions',
+             'Yes, those dimensions (50 × 50 × 50 cm) are within the limit.', '100 points'),
+        )
+        for lang, question, item, measurements, missing, lead, points in cases:
+            with self.subTest(lang=lang):
+                part = self.admission('exclusions', 'small_appliance', item, measurements=measurements, missing=missing)
+                reply, sdk = self.ask(question, self.answer(question, part, language=lang))
+                self.assertTrue(reply.text.startswith(lead), reply.text)
+                self.assertIn(points, reply.text)
+                self.assertIn('acept' if lang == 'es' else 'accept', reply.text)
+                self.assertIn('catálogo' if lang == 'es' else 'catalogue', reply.text)
+                self.assertNotIn('?', reply.text)
+                self.assertEqual([r.source_id for r in reply.references],
+                                 [f'faq:{self.faqs[k].pk}' for k in ('exclusions', 'points')])
+                sdk.respond.assert_called_once()
+
+    def test_size_can_rule_out_otherwise_eligible_item_and_other_exclusions_still_apply(self):
+        cases = (
+            ('Can I drop off a toy measuring 0.51 x 0.20 x 0.20 m?', 'a toy', 'admission', 'toys', '0.51 x 0.20 x 0.20 m'),
+            ('Can I bring a working mixer measuring 25x25x25 inches?', 'a working mixer', 'exclusions', 'small_appliance', '25x25x25 inches'),
+            ('Can I list my clean shirt measuring 25x25x25 cm?', 'my clean shirt', 'exclusions', 'clothing', '25x25x25 cm'),
+        )
+        for question, item, source, basis, measurements in cases:
+            with self.subTest(question=question):
+                part = self.admission(source, basis, item, 'list' if basis == 'clothing' else 'drop_off',
+                                      measurements=measurements)
+                reply, _ = self.ask(question, self.answer(question, part, language='en'))
+                self.assertTrue(reply.text.startswith('No,'), reply.text)
+                self.assertNotIn('?', reply.text)
+                self.assertNotIn('100 points', reply.text)
+                self.assertEqual([r.source_id for r in reply.references], [f'faq:{self.faqs["exclusions"].pk}'])
+
+    def test_ask_only_for_a_decisive_missing_fact(self):
+        cases = (
+            ('Tengo un artículo de 25x25x25 cm. ¿Lo puedo entregar?', '', '25x25x25 cm', 'item_type',
+             '¿De qué tipo de artículo se trata?'),
+            ('¿Puedo entregar una estantería plegable?', 'una estantería plegable', '', 'dimensions',
+             '¿Cuánto mide de alto, ancho y fondo?'),
+            ('¿Puedo entregar una estantería de 25 cm de alto?', 'una estantería', '25 cm de alto', 'dimensions',
+             '¿Cuánto miden los lados que faltan?'),
+        )
+        for question, item, measurements, missing, clarification in cases:
+            with self.subTest(question=question):
+                part = self.admission('exclusions', 'size_unclear', item, measurements=measurements, missing=missing)
+                reply, _ = self.ask(question, self.answer(question, part))
+                self.assertEqual(reply.text.count('?'), 1, reply.text)
+                self.assertTrue(reply.text.endswith(clarification), reply.text)
+                self.assertTrue(reply.references)
+
+    def test_followup_uses_only_visible_user_evidence_and_ignores_duplicate_question(self):
+        history = (ChatTurn('user', 'Tengo una batidora que funciona.'),
+                   ChatTurn('assistant', '¿Cuánto mide?'))
+        question = 'Mide 20x15x20 cm. ¿Puedo entregarla?'
+        part = self.admission('exclusions', 'small_appliance', 'una batidora', measurements='20x15x20 cm')
+        duplicate = FullIntent('clarification', question, question='¿De qué tipo de artículo se trata?')
+        result = FullOutput('es', (*self.answer(question, part).intents, duplicate))
+        reply, provider = self.ask(question, result, history)
+        self.assertIn('una batidora', reply.text)
+        self.assertNotIn('?', reply.text)
+        self.assertEqual(reply.outcome, 'grounded')
+        provider.respond.assert_called_once()
+        for prior in ((ChatTurn('assistant', 'Tengo una batidora'),),
+                      (ChatTurn('user', 'Me llamo Ana y tengo una batidora'),)):
+            self.assertFalse(self.ask(question, self.answer(question, part), prior)[0].references)
+        with override_settings(CHATBOT_FULL_FAQ_HISTORY_CHARS=2):
+            self.assertFalse(self.ask(question, self.answer(question, part), history)[0].references)
+
+    def test_unknown_item_gets_the_supported_size_conclusion_before_the_question(self):
+        for language, question, dimensions, expected in (
+            ('es', 'Mide 32x15x49 cm. ¿Lo aceptan?', '32x15x49 cm', 'Cumple el límite de tamaño.'),
+            ('en', 'It is 40 cm wide. Can I bring it?', '40 cm wide', 'That side is within the 50 cm limit.'),
+            ('en', 'It measures 12x18x30. Would you take it?', '12x18x30', 'If those measurements are in centimetres'),
+        ):
+            with self.subTest(question=question):
+                part = self.admission('exclusions', 'size_unclear', missing='item_type', measurements=dimensions)
+                reply, provider = self.ask(question, self.answer(question, part, language=language))
+                self.assertTrue(reply.text.startswith(expected), reply.text)
+                self.assertEqual(reply.text.count('?'), 1)
+                self.assertNotIn('100', reply.text)
+                self.assertEqual(len(reply.references), 1)
+                provider.respond.assert_called_once()
+
+    def test_listing_and_item_registration_never_unconditionally_reward_electrical_waste(self):
+        first, second = 'Can I list electrical waste', 'or get points for registering it?'
+        result = FullOutput('en', (
+            FullIntent('answer', first, (self.admission('exclusions', 'ewaste', 'electrical waste', 'list'),)),
+            FullIntent('answer', second, (self.reviewed('publication_points', 'points'),)),
+        ))
+        reply, provider = self.ask(first + ' ' + second, result)
+        self.assertIn('cannot be listed for exchange', reply.text)
+        self.assertIn('small appliances up to 50 × 50 × 50 cm', reply.text)
+        self.assertIn('100 points only if staff accept', reply.text)
+        self.assertEqual(len(reply.references), 2)
+        provider.respond.assert_called_once()
+
+        question = '¿Existe un registro específico para un RAE?'
+        part = self.admission('exclusions', 'ewaste', action='register')
+        reply, _ = self.ask(question, self.answer(question, part))
+        self.assertIn('fuera del catálogo de intercambio', reply.text)
+        self.assertIn('no describe un trámite', reply.text)
+        self.assertIn('Registrar un artículo no da puntos', reply.text)
+        FAQ.objects.filter(pk=self.faqs['points'].pk).update(is_published=False)
+        reply, _ = self.ask(question, self.answer(question, part))
+        self.assertNotIn('100', reply.text)
+        self.assertEqual(len(reply.references), 1)
+
+    def test_two_english_item_spans_remain_identifiable_without_changing_their_grammar(self):
+        first, second = 'Can I drop off my toy train?', 'Can I list my toaster?'
+        result = FullOutput('en', (
+            FullIntent('answer', first, (self.admission('admission', 'toys', 'toy train'),)),
+            FullIntent('answer', second, (self.admission('exclusions', 'small_appliance', 'toaster', 'list'),)),
+        ))
+        reply, _ = self.ask(first + ' ' + second, result)
+        self.assertIn('toy train\nYes,', reply.text)
+        self.assertIn('toaster\nNo,', reply.text)
+        self.assertNotIn('list toaster', reply.text)
+
+    def test_clarification_selected_by_sdk_preserves_known_measurement_and_checks_its_source(self):
+        question = 'It is 21 x 45 x 19 cm. Can I bring it?'
+        detail = {'missing': 'item_type', 'measurements': '21 x 45 x 19 cm', 'unit': '',
+                  'source_id': f'faq:{self.faqs["exclusions"].pk}', 'action': 'drop_off'}
+        def ask_with(fields):
+            result = parse_full_output(json.dumps({'language': 'en', 'intents': [
+                {'status': 'clarification', 'request': question, 'detail': fields}]}))
+            return self.ask(question, result)[0]
+        reply = ask_with(detail)
+        self.assertTrue(reply.text.startswith('It meets the size limit.'))
+        self.assertTrue(reply.text.endswith('What type of item is it?'))
+        self.assertEqual(len(reply.references), 1)
+        self.assertFalse(ask_with(dict(detail, measurements='20 x 20 x 20 cm')).references)
+        FAQ.objects.filter(pk=self.faqs['exclusions'].pk).update(is_published=False)
+        self.assertFalse(ask_with(detail).references)
+
+    def test_whole_turn_reference_uses_user_text_only_for_a_single_admission(self):
+        question = 'Tengo restos electrónicos. ¿Puedo entregarlos?'
+        part = self.admission('exclusions', 'ewaste', 'restos electrónicos')
+        reply, _ = self.ask(question, self.answer('@turn', part))
+        self.assertTrue(reply.references)
+        self.assertIn('fuera del catálogo', reply.text)
+        forged = dict(part, item='un ordenador')
+        self.assertFalse(self.ask(question, self.answer('@turn', forged))[0].references)
+        mixed = FullOutput('es', (FullIntent('answer', '@turn', (part,)), FullIntent('insufficient_information', question)))
+        self.assertFalse(self.ask(question, mixed)[0].references)
+
+    def test_followup_unit_can_change_the_verdict_without_repeating_the_numbers(self):
+        question = 'Son pulgadas. ¿Puedo entregarla?'
+        for previous in ('25x25x25', '25x25x25 cm'):
+            with self.subTest(previous=previous):
+                history = (ChatTurn('user', f'Tengo una radio que mide {previous}.'),)
+                part = self.admission('exclusions', 'small_appliance', 'una radio', measurements=previous, unit='pulgadas')
+                reply, _ = self.ask(question, self.answer(question, part), history)
+                self.assertTrue(reply.text.startswith('No,'), reply.text)
+                self.assertNotIn('?', reply.text)
+                self.assertNotIn('100 puntos', reply.text)
+
+        question = '¿Y puedo publicar la radio en el catálogo?'
+        history = (ChatTurn('user', 'Mi radio mide 60x60x60.'),)
+        part = self.admission('exclusions', 'small_appliance', 'la radio', 'list', measurements='60x60x60')
+        reply, _ = self.ask(question, self.answer(question, part), history)
+        self.assertTrue(reply.text.startswith('No, no puedes publicar la radio'), reply.text)
+        self.assertIn('Si las medidas son en centímetros', reply.text)
+        self.assertNotIn('100 puntos', reply.text)
+
+    def test_measurement_must_belong_to_the_item_and_preserve_units_and_decimal_values(self):
+        history = (ChatTurn('user', 'Mi batidora mide 10x10x10 cm.'),)
+        question = '¿Puedo entregar una radio de 0.75x0.25x0.30 m?'
+        for forged in ('10x10x10 cm', '75x0.25x0.30 m', '0.75x0.25x0.30'):
+            with self.subTest(forged=forged):
+                part = self.admission('exclusions', 'small_appliance', 'una radio', measurements=forged)
+                self.assertFalse(self.ask(question, self.answer(question, part), history)[0].references)
+        question = '¿Puedo entregar una radio?'
+        part = self.admission('exclusions', 'small_appliance', 'una radio', measurements='10x10x10 cm')
+        self.assertFalse(self.ask(question, self.answer(question, part), history)[0].references)
+
+        for question, quote, unit in (
+            ('¿Puedo entregar una radio de 25x25x25?', '25x25x25', 'cm'),
+            ('¿Puedo entregar una radio de 0.80 cm de alto?', '80 cm', ''),
+        ):
+            with self.subTest(question=question):
+                part = self.admission('exclusions', 'small_appliance', 'una radio', measurements=quote, unit=unit)
+                self.assertFalse(self.ask(question, self.answer(question, part), history)[0].references)
+
+    def test_general_electrical_waste_answer_distinguishes_delivery_from_exchange(self):
+        for action, question in (('drop_off', '¿Puedo entregar un residuo eléctrico?'),
+                                 ('list', '¿Puedo publicar un residuo eléctrico?')):
+            part = self.admission('exclusions', 'ewaste', action=action, missing='item_type')
+            reply, _ = self.ask(question, self.answer(question, part))
+            self.assertEqual(reply.outcome, 'grounded')
+            self.assertTrue(reply.text.startswith('Los residuos eléctricos quedan fuera del catálogo'))
+            self.assertEqual(reply.text.count('?'), int(action == 'drop_off'))
+            self.assertIn('100 puntos', reply.text)
+            self.assertIn('pequeños electrodomésticos', reply.text)
+            self.assertEqual(len(reply.references), 2)
+
+    def test_only_published_reviewed_sources_can_support_the_points_or_exception(self):
+        question = '¿Puedo entregar una tostadora de 25x25x25 cm?'
+        part = self.admission('exclusions', 'small_appliance', 'una tostadora', measurements='25x25x25 cm')
+        FAQ.objects.filter(pk=self.faqs['points'].pk).update(is_published=False)
+        reply, _ = self.ask(question, self.answer(question, part))
+        self.assertNotIn('100', reply.text)
+        self.assertIn('puede dar puntos', reply.text)
+        self.assertEqual(len(reply.references), 1)
+        forged = dict(part, measurements='15x15x15 cm')
+        self.assertFalse(self.ask(question, self.answer(question, forged))[0].references)
+        FAQ.objects.filter(pk=self.faqs['exclusions'].pk).update(answer='Texto pendiente de revisión.')
+        self.assertFalse(self.ask(question, self.answer(question, part))[0].references)
 
     def test_admission_can_share_a_turn_with_another_question(self):
         first, second = '¿Puedo llevar una pelota?', '¿Cómo me registro?'
@@ -185,8 +398,10 @@ class FullFAQTests(TestCase):
                         if p['properties']['kind']['enum'] == ['reviewed'])
             self.assertNotIn('exclusions', keys)
             self.assertNotIn('admission', keys)
+            self.assertNotIn(['admission'], [p['properties']['kind']['enum'] for p in parts['items']['anyOf']])
+            decisions = next(s['properties']['decision'] for s in statuses if 'decision' in s['properties'])
             return {p['properties']['source_id']['enum'][0]: p['properties']['basis']['enum']
-                    for p in parts['items']['anyOf'] if p['properties']['kind']['enum'] == ['admission']}
+                    for p in decisions['anyOf']}
 
         source = f'faq:{self.faqs["exclusions"].pk}'
         self.assertIn('usually_oversize', choices()[source])
@@ -207,8 +422,8 @@ class FullFAQTests(TestCase):
         question = '¿Puedo depositar un sillón?'
         response = Mock(status='completed', error=None, usage=None, model='gpt-6-luna',
                         output_text=json.dumps({'language': 'es', 'intents': [{
-                            'status': 'answer', 'request': question,
-                            'parts': [self.admission('exclusions', 'usually_oversize', 'un sillón')],
+                            'status': 'admission', 'request': question,
+                            'decision': self.admission('exclusions', 'usually_oversize', 'un sillón'),
                         }]}))
         session = self.client.get('/chatbot/api/session/').json()['conversation']['id']
         with (patch('chatbot.services.get_provider', return_value=OpenAIProvider()),
@@ -223,6 +438,30 @@ class FullFAQTests(TestCase):
         self.assertEqual([s['url'] for s in message['sources'] if s['available']],
                          [f"{reverse('faq:public_list')}#faq-question-{self.faqs['exclusions'].pk}"])
         self.assertEqual(self.client.get('/chatbot/api/session/').json()['messages'][-1], message)
+        sdk.assert_awaited_once()
+
+    @override_settings(CHATBOT_ENABLED=True)
+    def test_web_chat_delivers_conditional_answer_with_both_faqs_in_one_call(self):
+        question = '¿Puedo entregar un calefactor de 25x25x25?'
+        part = self.admission('exclusions', 'small_appliance', 'un calefactor', measurements='25x25x25')
+        response = Mock(status='completed', error=None, usage=None, model='gpt-6-luna',
+                        output_text=json.dumps({'language': 'es', 'intents': [
+                            {'status': 'admission', 'request': question, 'decision': part}]}))
+        session = self.client.get('/chatbot/api/session/').json()['conversation']['id']
+        with (patch('chatbot.services.get_provider', return_value=OpenAIProvider()),
+              patch('chatbot.providers.require_openai_access'),
+              patch.object(OpenAIProvider, '_request', AsyncMock(return_value=response)) as sdk):
+            result = self.client.post('/chatbot/api/messages/', {
+                'conversation_id': session, 'request_id': str(uuid4()), 'content': question,
+            }, content_type='application/json')
+        self.assertEqual(result.status_code, 200)
+        message = result.json()['messages'][-1]
+        self.assertTrue(message['content'].startswith('Sí, si 25 × 25 × 25 son centímetros'))
+        self.assertNotIn('?', message['content'])
+        self.assertIn('100 puntos cuando el personal acepte la entrega física', message['content'])
+        self.assertEqual([s['url'] for s in message['sources'] if s['available']],
+                         [f"{reverse('faq:public_list')}#faq-question-{self.faqs[key].pk}"
+                          for key in ('exclusions', 'points')])
         sdk.assert_awaited_once()
 
     def test_admission_requires_one_supported_decision_and_a_current_source(self):

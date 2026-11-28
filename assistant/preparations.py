@@ -20,7 +20,7 @@ from assistant.rules import PROMPT_VERSION, RULES_VERSION, PHOTO_PREFILL_VERSION
 from assistant.services import error_code, evaluate_once, schedule_evaluation
 from assistant.snapshots import publication_snapshot, redact_personal_data, selected_classification
 from audit.models import AuditEvent
-from catalog.models import Category, public_category_ids
+from catalog.models import Category, publication_category_ids
 from publications.images import normalize_publication_photo
 from publications.models import Publication, PublicationPhoto
 from publications.services import user_can_submit_today
@@ -48,8 +48,8 @@ def preparation_snapshot(preparation, data=None):
     if photo_first:
         # This analysis evaluates photos only. User text is assessed by the final review.
         data = {'title': '', 'description': '', 'category_id': None}
-    categories = list(Category.objects.filter(pk__in=public_category_ids()).order_by('pk').values(
-        'id', 'name', 'parent_id',
+    categories = list(Category.objects.filter(pk__in=publication_category_ids()).order_by('pk').values(
+        'id', 'name', 'parent_id', 'destination',
     ))
     photos = list(preparation.photos.all())
     raw = {
@@ -293,7 +293,9 @@ def update_preparation(preparation_id, form):
 
 @transaction.atomic
 def confirm_preparation(preparation_id, user, final_data, *, expected_version):
-    get_user_model().objects.select_for_update().get(pk=user.pk)
+    user = get_user_model().objects.select_for_update(of=('self',)).select_related(
+        'habitual_recycling_center'
+    ).get(pk=user.pk)
     preparation = PublicationPreparation.objects.select_for_update().get(pk=preparation_id, owner=user)
     if preparation.status == 'confirmed':
         return preparation.submitted_publication
@@ -319,7 +321,8 @@ def confirm_preparation(preparation_id, user, final_data, *, expected_version):
         if publication.status not in ('draft', 'changes_requested'):
             raise ValidationError('La publicación ya no se puede editar.')
         before = {'title': publication.title, 'description': publication.description,
-                  'category_id': publication.category_id, 'status': publication.status}
+                  'category_id': publication.category_id, 'destination': publication.category.destination,
+                  'status': publication.status}
     category = Category.objects.filter(pk=final_data['category_id']).first()
     if (not category or not category.is_available_for_publication()
             or category.children.filter(is_active=True).exists()):
@@ -363,7 +366,10 @@ def confirm_preparation(preparation_id, user, final_data, *, expected_version):
     event = AuditEvent.objects.create(
         actor=user, action='publication.submitted', entity='Publication', entity_id=str(publication.pk),
         source='web', before=before, after={**final_data, 'status': publication.status},
-        metadata={'preparation_id': str(preparation.pk), 'preanalysis_id': evaluation.pk,
+        metadata={'center_id': user.habitual_recycling_center_id,
+                  'center_name': user.habitual_recycling_center.name if user.habitual_recycling_center_id else None,
+                  'destination': category.destination,
+                  'preparation_id': str(preparation.pk), 'preanalysis_id': evaluation.pk,
                   'accepted_suggestions': preparation.selected_suggestions, 'preanalysis_reused': reusable,
                   'discarded_suggestions': preparation.working_data.get('discarded_suggestions', []),
                   'preanalysis_status': evaluation.status, 'preanalysis_error_code': evaluation.error_code,

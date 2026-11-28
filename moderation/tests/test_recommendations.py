@@ -87,6 +87,17 @@ class ModerationRecommendationTests(TestCase):
         self.assertContains(response, '(simulada)')
         self.assertEqual(checked_decisions(response), ['approve'])
 
+    def test_catalogue_prohibition_does_not_preselect_refusal_for_transfer(self):
+        self.publication.category = Category.objects.create(name='RAE', slug='proposal-rae', destination='recycling')
+        self.publication.save()
+        evaluation = self.evaluation('small_appliance')
+        self.assertIsNone(decision_proposal(evaluation))
+        response = self.client.get(self.url)
+        self.assertIsNone(response.context['decision_form']['decision'].value())
+        self.assertContains(response, 'Transferencia RAE')
+        self.publication.refresh_from_db()
+        self.assertEqual(self.publication.status, 'pending_review')
+
     def test_ineligible_item_proposes_reject_with_explanation(self):
         evaluation = self.evaluation('small_appliance')
         proposal = decision_proposal(evaluation)

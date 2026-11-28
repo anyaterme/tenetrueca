@@ -11,8 +11,8 @@ from django.utils import timezone
 from locations.services import public_centers
 
 from .full_faq_admission import REASONS, render_admission
-from .full_faq_protocol import (CENTER_FIELDS, MAX_INTENTS, MAX_PARTS, FullIntent, FullOutput,
-                                private_turn, redact_turn, visible_question)
+from .full_faq_protocol import (CENTER_FIELDS, MAX_INTENTS, MAX_PARTS, WHOLE_TURN, FullIntent, FullOutput,
+                                private_turn, redact_turn, visible_history, visible_question)
 from .generation import critical, validate_grounded, validate_no_faq_copy
 from .grounding import AssistantReply, EvidenceSelection, GeneratedAnswer, GroundedClaim, ValidatedReference
 from .knowledge.conflicts import unsafe_content
@@ -185,17 +185,17 @@ def _faq_part(part, knowledge, by_id, language):
     return text, _reference(source, evidence)
 
 
-def _render_intent(intent, *, knowledge, by_id, question, history, language, reasons):
+def _render_intent(intent, *, knowledge, by_id, question, history, language, reasons, label_items):
     if not isinstance(intent, FullIntent) or not isinstance(intent.request, str):
         raise ProviderError('invalid_grounding')
     scope = ' '.join(words(intent.request))
     if not scope or f' {scope} ' not in f" {' '.join(words(question))} ":
         raise ProviderError('request_scope_mismatch')
     if intent.status == 'insufficient_information' and not intent.parts and not intent.question:
-        yield scope, intent.status, '', None
+        yield scope, intent.status, '', ()
         return
     if intent.status == 'clarification' and not intent.parts and intent.question:
-        yield scope, intent.status, _clarification(intent.question, language), None
+        yield scope, intent.status, _clarification(intent.question, language), ()
         return
     if intent.status != 'answer' or intent.question or not 1 <= len(intent.parts) <= MAX_PARTS:
         raise ProviderError('invalid_grounding')
@@ -205,10 +205,15 @@ def _render_intent(intent, *, knowledge, by_id, question, history, language, rea
         # or bury it below a general list. Other requests remain independent.
         if len(intent.parts) != 1:
             raise ProviderError('invalid_grounding')
-        text, source = render_admission(intent.parts[0], intent.request, knowledge.fragments, language)
+        if intent.request.casefold() not in question.casefold():
+            raise ProviderError('request_scope_mismatch')
+        prior_users = [turn['text'] for turn in visible_history(history) if turn['role'] == 'user']
+        text, sources = render_admission(intent.parts[0], intent.request, knowledge.fragments, language, prior_users)
         validate_style(text, language=language)
         validate_no_faq_copy(text, knowledge.fragments)
-        yield scope, 'admission', text, _reference(source, source.content)
+        if label_items and intent.parts[0]['item']:
+            text = f"{intent.parts[0]['item']}\n{text}"
+        yield scope, 'admission', text, tuple(_reference(source, source.content) for source in sources)
         return
 
     for part in intent.parts:
@@ -219,13 +224,13 @@ def _render_intent(intent, *, knowledge, by_id, question, history, language, rea
                         else _faq_part(part, knowledge, by_id, language))
         except ProviderError as error:
             reasons.append(error.code)
-            yield scope, 'unverified', '', None
+            yield scope, 'unverified', '', ()
             continue
         if rendered is None:
-            yield scope, 'insufficient_information', '', None
+            yield scope, 'insufficient_information', '', ()
         else:
             text, reference = rendered
-            yield scope, 'answer', text, reference
+            yield scope, 'answer', text, (reference,)
 
 
 def _valid_reference(reference, fresh):
@@ -246,31 +251,41 @@ def _render(output, *, knowledge, question, history, reasons):
     current = visible_question(question)
     by_id = {f.source.source_id: f for f in knowledge.fragments}
     rendered, references, identifiers = [], [], set()
+    # Keep the verified item names as labels when English pronouns would be ambiguous.
+    label_items = language == 'en' and len({
+        part['item'] for intent in output.intents if isinstance(intent, FullIntent)
+        for part in intent.parts if isinstance(part, dict) and part.get('kind') == 'admission'
+        and isinstance(part.get('item'), str) and part['item']
+    }) > 1
     for intent in output.intents:
         try:
-            for scope, state, text, reference in _render_intent(
+            if (len(output.intents) == 1 and isinstance(intent, FullIntent) and intent.request == WHOLE_TURN
+                    and len(intent.parts) == 1 and isinstance(intent.parts[0], dict)
+                    and intent.parts[0].get('kind') == 'admission'):
+                intent = replace(intent, request=current)
+            for scope, state, text, refs in _render_intent(
                     intent, knowledge=knowledge, by_id=by_id, question=current, history=history,
-                    language=language, reasons=reasons):
-                if reference is not None:
-                    if reference.source_id not in identifiers and len(identifiers) >= MAX_SOURCES:
-                        reasons.append('sources_limit')
-                        rendered.append((scope, 'unverified', '', None))
-                        continue
-                    identifiers.add(reference.source_id)
-                    references.append(reference)
-                rendered.append((scope, state, text, reference))
+                    language=language, reasons=reasons, label_items=label_items):
+                source_ids = {ref.source_id for ref in refs}
+                if len(identifiers | source_ids) > MAX_SOURCES:
+                    reasons.append('sources_limit')
+                    rendered.append((scope, 'unverified', '', ()))
+                    continue
+                identifiers.update(source_ids)
+                references.extend(refs)
+                rendered.append((scope, state, text, refs))
         except ProviderError as error:
             reasons.append(error.code)
-            rendered.append(('', 'unverified', '', None))
+            rendered.append(('', 'unverified', '', ()))
 
     fresh = current_sources(reference_payload(references)) if references else {}
     checked = []
-    for scope, state, text, reference in rendered:
-        if reference is not None and not _valid_reference(reference, fresh):
+    for scope, state, text, refs in rendered:
+        if any(not _valid_reference(ref, fresh) for ref in refs):
             reasons.append('source_changed')
-            checked.append((scope, 'unverified', '', None))
+            checked.append((scope, 'unverified', '', ()))
         else:
-            checked.append((scope, state, text, reference))
+            checked.append((scope, state, text, refs))
 
     # Different decisions about the same request cannot both be shown. Keep the
     # answers to independent requests even if the provider duplicates this one.
@@ -278,23 +293,22 @@ def _render(output, *, knowledge, question, history, reasons):
         answers = {text for s, state, text, _ in checked if s == scope and state in ('admission', 'answer')}
         if len(answers) > 1:
             reasons.append('conflicting_admission')
-            checked = [(scope, 'unverified', '', None) if row[0] == scope else row for row in checked]
+            checked = [(scope, 'unverified', '', ()) if row[0] == scope else row for row in checked]
     checked = [(s, 'answer' if state == 'admission' else state, text, ref) for s, state, text, ref in checked]
-    # Only identical, validated request scopes can suppress a duplicate abstention.
+    # Only identical, validated request scopes can suppress a redundant question or abstention.
     answered = {scope for scope, state, _, _ in checked if state == 'answer'}
     uncertain = {scope for scope, state, _, _ in checked if state == 'unverified'}
     texts, valid_refs, states = [], [], set()
-    for scope, state, text, reference in checked:
-        if state == 'insufficient_information' and scope in answered - uncertain:
+    for scope, state, text, refs in checked:
+        if state in ('clarification', 'insufficient_information') and scope in answered - uncertain:
             continue
         if state == 'unverified':
             text = ('I could not verify a response to part of the question.' if language == 'en'
                     else 'No he podido verificar una respuesta a una parte de la consulta.')
         texts.append(text or local_text('no_evidence', language))
-        if reference is not None:
-            valid_refs.append(reference)
+        valid_refs.extend(refs)
         states.add(state)
-    text = '\n\n'.join(dict.fromkeys(texts))
+    text = '\n\n'.join(dict.fromkeys(paragraph for text in texts for paragraph in text.split('\n\n')))
     sentence_limit = requested_sentences(question)
     if states == {'answer'} and sentence_limit and (sentence_count(text) != sentence_limit or text[-1] not in '.!?'):
         raise ProviderError('invalid_response_style')

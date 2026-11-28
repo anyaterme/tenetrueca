@@ -32,7 +32,7 @@
           <div class="publication-row__content">
             <div class="publication-row__heading">
               <div>
-                <p class="publication-row__category">{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}</p>
+                <p class="publication-row__category">{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}{% if publication.category.destination == 'recycling' %} · Transferencia{% endif %}</p>
                 <h2><a href="{% url 'publications:detail' publication.pk %}">{{ publication.title }}</a></h2>
               </div>
               <span class="publication-status publication-status--{{ publication.status }}">{{ publication.get_status_display }}</span>

@@ -1,5 +1,5 @@
 {% extends "layouts/account.html" %}
-{% load static %}
+{% load static publication_destinations %}
 {% block title %}Revisa tu publicación · TRUEC@{% endblock %}
 {% block body_class %}{{ block.super }} body--publication-flow{% endblock %}
 {% block site_header %}{% include 'components/header.html' with account_area=True publication_flow=True %}{% endblock %}
@@ -50,8 +50,9 @@
     {% include 'publications/_preparation_photos.html' %}
     {% if has_summary %}{% include 'publications/_preparation_summary.html' %}{% endif %}
     {% if preview %}<section class="ai-review-preview" aria-live="polite" tabindex="-1" data-review-preview><span class="ai-review-kicker">Así recibirá tu propuesta el personal de TRUEC@</span><h2>Vista previa del envío</h2><h3>{{ preview.title }}</h3><p class="ai-review-preview__description">{{ preview.description }}</p><p><strong>Clasificación:</strong> {{ preview_category }}</p><p>Se enviarán las fotografías de la galería. Tu objeto seguirá sujeto a revisión humana.</p></section>{% endif %}
+    {% transfer_notice form %}
     <footer class="ai-review-footer">
-      <p>{% include 'components/backoffice_icon.html' with name='moderation' %}<span>El personal de TRUEC@ revisará el contenido antes de publicarlo.</span></p>
+      <p>{% include 'components/backoffice_icon.html' with name='moderation' %}<span>El personal de TRUEC@ revisará tu propuesta.</span></p>
       <div class="ai-review-footer__actions">
         <button class="button button--primary" type="submit" name="action" value="confirm_selected" data-review-confirm data-review-mutation {% if evaluation.status != 'completed' and evaluation.status != 'error' %}disabled{% endif %}>{% include 'components/backoffice_icon.html' with name='send' %} Enviar a revisión</button>
         {% if not photo_first %}<button class="button button--secondary" type="submit" name="action" value="preview" data-review-mutation>{% include 'components/backoffice_icon.html' with name='search' %} Vista previa</button>{% endif %}
@@ -64,4 +65,4 @@
   {% include 'publications/_processing_dialog.html' %}
 </div>
 {% endblock %}
-{% block extra_js %}{{ block.super }}<script src="{% static 'js/preparation_review.js' %}?v=20261023-explicit-photos" defer></script><script src="{% static 'js/preanalysis.js' %}?v=20261023-photos" defer></script>{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/preparation_review.js' %}?v=rae" defer></script><script src="{% static 'js/preanalysis.js' %}?v=20261023-photos" defer></script><script src="{% static 'js/publication_destination.js' %}" defer></script>{% endblock %}

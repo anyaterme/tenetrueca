@@ -2,7 +2,7 @@ import hashlib
 import json
 import re
 
-from catalog.models import Category, public_category_ids
+from catalog.models import Category, publication_category_ids
 from assistant.rules import PROMPT_VERSION, RULES_VERSION
 
 
@@ -20,7 +20,7 @@ def selected_classification(publication, categories):
     while node_id is not None and node_id not in visited:
         visited.add(node_id)
         node = nodes.get(node_id) or Category.objects.filter(pk=node_id).values(
-            'id', 'name', 'parent_id',
+            'id', 'name', 'parent_id', 'destination',
         ).first()
         if node is None:
             break
@@ -29,8 +29,11 @@ def selected_classification(publication, categories):
     complete = bool(path) and node_id is None
     root = path[0] if complete else None
     allowed_ids = {category['id'] for category in categories}
+    destination = path[-1]['destination'] if complete else None
+    path = [{key: node[key] for key in ('id', 'name', 'parent_id')} for node in path]
     return {
-        'category': root,
+        'destination': destination,
+        'category': path[0] if complete else None,
         'subcategory': path[-1] if complete and len(path) > 1 else None,
         'path': path,
         'requires_subcategory': bool(root) and any(
@@ -42,8 +45,8 @@ def selected_classification(publication, categories):
 
 def publication_snapshot(publication):
     """No account, center, location or contact fields are sent to the provider."""
-    categories = list(Category.objects.filter(pk__in=public_category_ids())
-                      .order_by('pk').values('id', 'name', 'parent_id'))
+    categories = list(Category.objects.filter(pk__in=publication_category_ids())
+                      .order_by('pk').values('id', 'name', 'parent_id', 'destination'))
     raw = {
         'rules_version': RULES_VERSION, 'prompt_version': PROMPT_VERSION,
         'title': publication.title, 'description': publication.description,

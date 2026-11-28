@@ -1,13 +1,16 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from backoffice import views
+from backoffice import rae, views
 
 
 app_name = 'backoffice'
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
+    path('rae/', rae.rae_list, name='rae_list'),
+    path('rae/<int:pk>/', rae.rae_detail, name='rae_detail'),
+    path('rae/<int:pk>/fotos/<int:photo_id>/', rae.rae_photo, name='rae_photo'),
     path('ambito-centros/', views.update_center_filter, name='update_center_filter'),
     path('sin-asignacion/', views.no_assignment, name='no_assignment'),
     path('recogidas/', views.pickup_queue, name='pickup_queue'),

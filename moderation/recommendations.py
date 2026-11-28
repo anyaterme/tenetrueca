@@ -28,6 +28,11 @@ def decision_proposal(evaluation, *, choice=None):
     incidents = [key for key in CHECK_LABELS if checks[key]['status'] == 'INCIDENCIA']
     unknown = [key for key in CHECK_LABELS if checks[key]['status'] == 'NO_VERIFICABLE']
     needs_physical_check = result.get('dimensions', {}).get('physical_verification', True)
+    transfer = evaluation.snapshot.get('classification', {}).get('destination') == 'recycling'
+    if transfer and 'prohibited_items' in incidents:
+        # A catalogue prohibition alone cannot justify refusing a physical delivery.
+        # The reviewer still sees every finding and can decide on independent grounds.
+        return None
     if 'prohibited_items' in incidents:
         decision = ModerationDecision.Decision.REJECT
         reasons = ['La evaluación señala que el artículo no está admitido en el catálogo.',

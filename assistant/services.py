@@ -21,7 +21,7 @@ from assistant.safety import LiveCallsDisabled
 from assistant.schema import CHECK_LABELS, OVERALL_LABELS, CheckStatus, EvaluationResult, PhotoPrefillResult, response_json_schema
 from assistant.snapshots import publication_snapshot
 from audit.models import AuditEvent
-from catalog.models import public_category_ids
+from catalog.models import publication_category_ids
 from core.permissions import scope_publications, user_can_moderate
 from publications.models import Publication
 
@@ -232,7 +232,7 @@ def validate_result(payload, evaluation):
         payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)
     )
     allowed_ids = {category['id'] for category in evaluation.snapshot['categories']}
-    currently_allowed_ids = set(public_category_ids())
+    currently_allowed_ids = set(publication_category_ids())
     if not set(result.alternative_category_ids).issubset(allowed_ids & currently_allowed_ids):
         raise ResponseFailure('invalid_response', stage='business', rule='category_not_allowed')
     if photo_first and result.prefill.category_id is not None and (

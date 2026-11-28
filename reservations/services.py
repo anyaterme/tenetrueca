@@ -74,7 +74,8 @@ def _item_can_return_to_catalog(item):
         return False
     if item.category_node_id is None or item.category_node_id != item.publication.category_id:
         return False
-    return not catalog_readiness_errors(item.publication, item.center)
+    return (InventoryItem.objects.for_exchange().filter(pk=item.pk).exists()
+            and not catalog_readiness_errors(item.publication, item.center))
 
 
 def _active_qs():
@@ -316,7 +317,7 @@ def complete_pickup(*, token, operator):
         raise InvalidReservationToken('La reserva ya no está activa.')
     if reservation.qr_invalidated_at is not None or reservation.expires_at <= timezone.now():
         raise InvalidReservationToken('El QR ya no permite completar la recogida.')
-    if item.status != InventoryItem.Status.RESERVED:
+    if item.status != InventoryItem.Status.RESERVED or not InventoryItem.objects.for_exchange().filter(pk=item.pk).exists():
         raise ValidationError('El objeto no está reservado para recogida.')
 
     ensure_sufficient_points(user=reservation.user)

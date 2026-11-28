@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 
-from core.permissions import user_is_administrator
+from core.permissions import publication_operational_center, user_is_administrator
 from locations.models import RecyclingCenter
 
 
@@ -113,12 +113,8 @@ def filter_publications_by_admin_centers(request, queryset):
     center_filter = get_admin_center_filter(request)
     if not center_filter.is_active:
         return queryset
-    return queryset.filter(
-        Q(inventory_object__center_id__in=center_filter.center_ids)
-        | Q(
-            inventory_object__isnull=True,
-            submitter__habitual_recycling_center_id__in=center_filter.center_ids,
-        )
+    return queryset.alias(operational_center_id=publication_operational_center()).filter(
+        operational_center_id__in=center_filter.center_ids
     )
 
 

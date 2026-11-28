@@ -32,7 +32,7 @@
           <div class="staff-row__content">
             <div class="staff-row__heading">
               <div>
-                <p class="staff-row__eyebrow">{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}</p>
+                <p class="staff-row__eyebrow">{% if publication.category.parent %}{{ publication.category.parent.name }} / {% endif %}{{ publication.category.name }}{% if publication.category.destination == 'recycling' %} · Transferencia{% endif %}</p>
                 <h3><a href="{% url 'inventory:reception_detail' publication.pk %}">{{ publication.title }}</a></h3>
               </div>
               <span class="publication-status publication-status--approved">Aprobada</span>

@@ -33,7 +33,7 @@ def moderate_publication(*, publication_id, reviewer, decision, notes=''):
 
     publications = scope_publications(
         reviewer,
-        Publication.objects.select_for_update(),
+        Publication.objects.select_for_update(of=('self',)),
     )
     try:
         publication = publications.get(pk=publication_id)

@@ -1,5 +1,5 @@
 {% extends "layouts/account.html" %}
-{% load static %}
+{% load static publication_destinations %}
 
 {% block title %}{% if publication %}Editar publicación{% else %}Publicar un objeto{% endif %} · TRUEC@{% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/publications.css' %}?v=20261021-preanalysis">{% endblock %}
@@ -73,7 +73,7 @@
 
         <div class="publication-process-note">
           <span aria-hidden="true">i</span>
-          <p>Revisaremos tu propuesta antes de publicarla en el catálogo. Después deberá validarse físicamente.</p>
+          <p>El personal revisará tu propuesta y, si la aprueba, podrás entregar el objeto en el Punto Limpio.</p>
         </div>
       </section>
 
@@ -97,6 +97,7 @@
             <header><h3>Categoría</h3><button type="button" data-edit-step="3">Editar</button></header>
             <p><strong data-review-parent>Sin seleccionar</strong><span data-review-child></span></p>
           </section>
+          {% transfer_notice form %}
           <div class="publication-process-note">
             <span aria-hidden="true">i</span>
             <p>Primero analizaremos tu propuesta con ayuda de la IA. Podrás elegir qué sugerencias aceptar antes de enviarla a revisión.</p>
@@ -135,4 +136,4 @@
   {% include "publications/_processing_dialog.html" %}
 {% endblock %}
 
-{% block extra_js %}{{ block.super }}<script src="{% static 'js/publication_form.js' %}?v=20261023-explicit-photos" defer></script><script src="{% static 'js/preanalysis.js' %}?v=20261021" defer></script>{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/publication_form.js' %}?v=rae" defer></script><script src="{% static 'js/preanalysis.js' %}?v=20261021" defer></script><script src="{% static 'js/publication_destination.js' %}" defer></script>{% endblock %}

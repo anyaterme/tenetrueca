@@ -433,6 +433,7 @@
     }
     dirty = true;
     syncCategoryLabels();
+    form.dispatchEvent(new Event('publication:category-changed'));
     closeCategorySheet(true);
   });
   document.addEventListener('keydown', function (event) {
