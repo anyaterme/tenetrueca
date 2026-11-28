@@ -19,12 +19,14 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import include, path
+from django.views.generic import TemplateView
 
 from core.views import cookie_policy, health, home, legal_notice, privacy_policy
 
 urlpatterns = [
     path('', home, name='home'),
     path('', include('faq.urls')),
+    path('norma/', TemplateView.as_view(template_name='public/norma.html'), name='norma'),
     path('aviso-legal/', legal_notice, name='legal_notice'),
     path('politica-cookies/', cookie_policy, name='cookie_policy'),
     path('politica-privacidad/', privacy_policy, name='privacy_policy'),

@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1rem;
   min-height: 82px;
 }
 
@@ -28,6 +28,12 @@
   width: 255px;
   height: auto;
   object-fit: contain;
+}
+
+@media (min-width: 769px) and (max-width: 1240px) {
+  .brand__logo {
+    width: clamp(216px, 24vw, 242px);
+  }
 }
 
 .site-brand-lockup {
@@ -59,7 +65,7 @@
   min-width: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 1.15rem;
+  gap: 1.15rem .65rem;
   margin-left: auto;
 }
 
@@ -151,6 +157,11 @@
 
 .site-nav a:hover {
   color: var(--color-blue);
+}
+
+.norma-page .site-nav a[aria-current="page"] {
+  color: var(--color-blue-dark);
+  text-decoration: underline;
 }
 
 .site-nav__logout {
