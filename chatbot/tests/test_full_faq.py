@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from chatbot.answering import ConversationAnswerer
 from chatbot.evaluation.dataset import DATA, FULL_FAQ_DATASET, load_dataset
@@ -26,6 +27,10 @@ class FullFAQTests(TestCase):
 
     def reviewed(self, key, source=None):
         return {'kind': 'reviewed', 'source_id': f'faq:{self.faqs[source or key].pk}', 'key': key}
+
+    def admission(self, source, basis, item='', action='drop_off'):
+        return {'kind': 'admission', 'source_id': f'faq:{self.faqs[source].pk}', 'basis': basis,
+                'item': item, 'action': action}
 
     def answer(self, question, *parts, language='es'):
         return FullOutput(language, (FullIntent('answer', question, parts),))
@@ -103,6 +108,150 @@ class FullFAQTests(TestCase):
         self.assertIn('50 points are deducted when you collect', reply.text)
         self.assertTrue(all(ref.public_url.endswith(f'#faq-question-{self.faqs["points"].pk}') for ref in reply.references))
         provider.respond.assert_called_once()
+
+    def test_admission_answers_the_specific_question_before_explaining_the_reviewed_rule(self):
+        cases = (
+            ('es', '¿Puedo depositar un sillón?', 'un sillón', 'exclusions', 'usually_oversize', 'drop_off',
+             'No, en su tamaño habitual no puedes depositar un sillón en TRUEC@.', 'suele superar el máximo de 50 × 50 × 50 cm'),
+            ('es', 'Quisiera llevar un sillón al centro', 'un sillón', 'exclusions', 'usually_oversize', 'drop_off',
+             'No, en su tamaño habitual no puedes depositar un sillón en TRUEC@.', 'suele superar el máximo'),
+            ('es', '¿Puedo depositar una pelota de fútbol?', 'una pelota de fútbol', 'admission', 'sports', 'drop_off',
+             'Sí, puedes depositar una pelota de fútbol en TRUEC@ si cumple las condiciones de admisión.',
+             'El programa admite artículos deportivos.'),
+            ('es', '¿Puedo publicar una camiseta?', 'una camiseta', 'exclusions', 'clothing', 'list',
+             'No, no puedes publicar una camiseta en el catálogo de TRUEC@.', 'categoría de ropa'),
+            ('es', '¿Puedo depositar un pequeño electrodoméstico?', 'un pequeño electrodoméstico', 'exclusions',
+             'appliance_unspecified', 'drop_off', 'Depende del electrodoméstico.', '¿Qué tipo de electrodoméstico'),
+            ('es', '¿Puedo llevar un mueble?', 'un mueble', 'exclusions', 'size_unclear', 'drop_off',
+             'Depende del tipo de artículo y de sus medidas.', '¿Qué tipo de artículo es y cuánto mide'),
+            ('es', '¿Puedo entregar una maleta de 80 cm de alto?', 'una maleta', 'exclusions', 'over_limit', 'drop_off',
+             'No, no puedes depositar una maleta en TRUEC@ si alguna medida supera los 50 cm.', 'alto, al ancho y al fondo'),
+            ('en', 'Can I drop off an armchair?', 'an armchair', 'exclusions', 'usually_oversize', 'drop_off',
+             'No, you cannot normally drop off an armchair at TRUEC@.', 'typically exceeds'),
+            ('en', 'Could I bring a toy armchair for a doll?', 'a toy armchair', 'admission', 'toys', 'drop_off',
+             'Yes, you can drop off a toy armchair at TRUEC@ if it meets the admission requirements.', 'exchange accepts toys'),
+            ('en', 'May I bring a small toaster?', 'a small toaster', 'exclusions', 'small_appliance', 'drop_off',
+             'Yes, you can drop off a small toaster at TRUEC@ if it qualifies as a small appliance and fits within 50 × 50 × 50 cm.',
+             'outside the catalogue'),
+            ('en', 'Can I list my toaster?', 'my toaster', 'exclusions', 'small_appliance', 'list',
+             'No, you cannot list your toaster in the TRUEC@ catalogue.', 'points at drop-off'),
+        )
+        for lang, question, item, source, basis, action, opening, detail in cases:
+            with self.subTest(question=question):
+                part = self.admission(source, basis, item, action)
+                reply, provider = self.ask(question, self.answer(question, part, language=lang))
+                self.assertEqual(reply.outcome, 'grounded')
+                self.assertEqual(reply.text.split('. ', 1)[0] + '.', opening)
+                self.assertIn(detail, reply.text[len(opening):])
+                self.assertNotIn(self.faqs[source].answer, reply.text)
+                self.assertEqual([ref.public_url for ref in reply.references],
+                                 [f"{reverse('faq:public_list')}#faq-question-{self.faqs[source].pk}"])
+                provider.respond.assert_called_once()
+
+    def test_admission_can_share_a_turn_with_another_question(self):
+        first, second = '¿Puedo llevar una pelota?', '¿Cómo me registro?'
+        result = FullOutput('es', (
+            FullIntent('answer', first, (self.admission('admission', 'sports', 'una pelota'),)),
+            FullIntent('answer', second, (self.reviewed('registration'),)),
+        ))
+        reply, provider = self.ask(first + ' ' + second, result)
+        self.assertTrue(reply.text.startswith('Sí, puedes depositar una pelota'))
+        self.assertIn('\n\nAbre «Regístrate»', reply.text)
+        self.assertEqual([ref.source_id for ref in reply.references],
+                         [f'faq:{self.faqs[key].pk}' for key in ('admission', 'registration')])
+        provider.respond.assert_called_once()
+
+    def test_conflicting_admission_decisions_do_not_hide_an_independent_answer(self):
+        item, signup = '¿Puedo depositar esta pieza?', '¿Cómo me registro?'
+        result = FullOutput('es', (
+            FullIntent('answer', item, (self.admission('admission', 'sports', 'esta pieza'),)),
+            FullIntent('answer', item, (self.admission('exclusions', 'clothing', 'esta pieza'),)),
+            FullIntent('answer', signup, (self.reviewed('registration'),)),
+        ))
+        reply, _ = self.ask(item + ' ' + signup, result)
+        self.assertEqual(reply.outcome, 'partial')
+        self.assertNotIn('depositar esta pieza', reply.text)
+        self.assertIn('Regístrate', reply.text)
+        self.assertEqual([ref.source_id for ref in reply.references], [f'faq:{self.faqs["registration"].pk}'])
+
+    def test_sdk_contract_advertises_only_revision_checked_admission_reasons(self):
+        question = '¿Puedo depositar un sillón?'
+
+        def choices():
+            args = request_arguments([ChatTurn('user', question)], language='es', knowledge=load_snapshot('es'))
+            statuses = args['text']['format']['schema']['properties']['intents']['items']['anyOf']
+            parts = next(s['properties']['parts'] for s in statuses if 'parts' in s['properties'])
+            keys = next(p['properties']['key']['enum'] for p in parts['items']['anyOf']
+                        if p['properties']['kind']['enum'] == ['reviewed'])
+            self.assertNotIn('exclusions', keys)
+            self.assertNotIn('admission', keys)
+            return {p['properties']['source_id']['enum'][0]: p['properties']['basis']['enum']
+                    for p in parts['items']['anyOf'] if p['properties']['kind']['enum'] == ['admission']}
+
+        source = f'faq:{self.faqs["exclusions"].pk}'
+        self.assertIn('usually_oversize', choices()[source])
+        self.assertNotIn('sports', choices()[source])
+        FAQ.objects.filter(pk=self.faqs['exclusions'].pk).update(answer='Una nueva revisión.')
+        self.assertNotIn(source, choices())
+        self.assertIn('sports', choices()[f'faq:{self.faqs["admission"].pk}'])
+
+    def test_explicit_request_for_a_list_keeps_the_reviewed_overview(self):
+        question = '¿Qué categorías no puedo llevar a TRUEC@?'
+        part = {'kind': 'admission_overview', 'source_id': f'faq:{self.faqs["exclusions"].pk}'}
+        reply, _ = self.ask(question, self.answer(question, part))
+        previous, _ = self.ask(question, self.answer(question, self.reviewed('exclusions')))
+        self.assertEqual(reply, previous)
+
+    @override_settings(CHATBOT_ENABLED=True)
+    def test_web_chat_persists_the_direct_answer_and_official_link_from_one_sdk_response(self):
+        question = '¿Puedo depositar un sillón?'
+        response = Mock(status='completed', error=None, usage=None, model='gpt-6-luna',
+                        output_text=json.dumps({'language': 'es', 'intents': [{
+                            'status': 'answer', 'request': question,
+                            'parts': [self.admission('exclusions', 'usually_oversize', 'un sillón')],
+                        }]}))
+        session = self.client.get('/chatbot/api/session/').json()['conversation']['id']
+        with (patch('chatbot.services.get_provider', return_value=OpenAIProvider()),
+              patch('chatbot.providers.require_openai_access'),
+              patch.object(OpenAIProvider, '_request', AsyncMock(return_value=response)) as sdk):
+            result = self.client.post('/chatbot/api/messages/', {
+                'conversation_id': session, 'request_id': str(uuid4()), 'content': question,
+            }, content_type='application/json')
+        self.assertEqual(result.status_code, 200)
+        message = result.json()['messages'][-1]
+        self.assertTrue(message['content'].startswith('No, en su tamaño habitual no puedes depositar un sillón'))
+        self.assertEqual([s['url'] for s in message['sources'] if s['available']],
+                         [f"{reverse('faq:public_list')}#faq-question-{self.faqs['exclusions'].pk}"])
+        self.assertEqual(self.client.get('/chatbot/api/session/').json()['messages'][-1], message)
+        sdk.assert_awaited_once()
+
+    def test_admission_requires_one_supported_decision_and_a_current_source(self):
+        question = '¿Puedo depositar un sillón?'
+        valid = self.admission('exclusions', 'usually_oversize', 'un sillón')
+        for parts in (
+            (dict(valid, source_id=f'faq:{self.faqs["admission"].pk}'),),
+            (dict(valid, basis='all_furniture_is_prohibited'),),
+            (dict(valid, item='un sillón de 110 cm'),),
+            (dict(valid, verdict='yes'),),
+            (valid, self.reviewed('admission')),
+        ):
+            with self.subTest(parts=parts):
+                reply, _ = self.ask(question, self.answer(question, *parts))
+                self.assertEqual(reply.outcome, 'no_evidence')
+                self.assertFalse(reply.references)
+        faq = self.faqs['exclusions']
+        provider = Mock()
+
+        def change(*args, **kwargs):
+            FAQ.objects.filter(pk=faq.pk).update(answer='La norma se ha actualizado.')
+            return self.answer(question, valid)
+        provider.respond.side_effect = change
+        reply, _ = self.ask(question, None, provider=provider)
+        self.assertFalse(reply.references)
+        self.assertNotIn('50 × 50 × 50', reply.text)
+        reply, _ = self.ask(question, self.answer(question, valid))
+        self.assertEqual(reply.outcome, 'no_evidence')
+        self.assertFalse(reply.references)
 
     def test_invalid_citations_and_critical_free_text_are_rejected(self):
         points = self.faqs['points']

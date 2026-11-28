@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from locations.services import public_centers
 
+from .full_faq_admission import REASONS, render_admission
 from .full_faq_protocol import (CENTER_FIELDS, MAX_INTENTS, MAX_PARTS, FullIntent, FullOutput,
                                 private_turn, redact_turn, visible_question)
 from .generation import critical, validate_grounded, validate_no_faq_copy
@@ -153,6 +154,13 @@ def _faq_part(part, knowledge, by_id, language):
     if source is None:
         raise ProviderError('invalid_grounding')
     kind = part.get('kind')
+    if kind == 'admission_overview' and set(part) == {'kind', 'source_id'}:
+        for key in REASONS:
+            reviewed = reviewed_answer(key, knowledge.fragments, language)
+            if reviewed and reviewed[1] == source:
+                validate_no_faq_copy(reviewed[0], knowledge.fragments)
+                return reviewed[0], _reference(source, source.content)
+        raise ProviderError('invalid_grounding')
     if kind == 'reviewed' and set(part) == {'kind', 'source_id', 'key'} and isinstance(part['key'], str):
         reviewed = reviewed_answer(part['key'], knowledge.fragments, language)
         if not reviewed or reviewed[1].source.source_id != source.source.source_id:
@@ -191,6 +199,17 @@ def _render_intent(intent, *, knowledge, by_id, question, history, language, rea
         return
     if intent.status != 'answer' or intent.question or not 1 <= len(intent.parts) <= MAX_PARTS:
         raise ProviderError('invalid_grounding')
+
+    if any(isinstance(part, dict) and part.get('kind') == 'admission' for part in intent.parts):
+        # A single decision owns this scope. A second part could contradict it
+        # or bury it below a general list. Other requests remain independent.
+        if len(intent.parts) != 1:
+            raise ProviderError('invalid_grounding')
+        text, source = render_admission(intent.parts[0], intent.request, knowledge.fragments, language)
+        validate_style(text, language=language)
+        validate_no_faq_copy(text, knowledge.fragments)
+        yield scope, 'admission', text, _reference(source, source.content)
+        return
 
     for part in intent.parts:
         try:
@@ -253,6 +272,14 @@ def _render(output, *, knowledge, question, history, reasons):
         else:
             checked.append((scope, state, text, reference))
 
+    # Different decisions about the same request cannot both be shown. Keep the
+    # answers to independent requests even if the provider duplicates this one.
+    for scope in {s for s, state, _, _ in checked if state == 'admission'}:
+        answers = {text for s, state, text, _ in checked if s == scope and state in ('admission', 'answer')}
+        if len(answers) > 1:
+            reasons.append('conflicting_admission')
+            checked = [(scope, 'unverified', '', None) if row[0] == scope else row for row in checked]
+    checked = [(s, 'answer' if state == 'admission' else state, text, ref) for s, state, text, ref in checked]
     # Only identical, validated request scopes can suppress a duplicate abstention.
     answered = {scope for scope, state, _, _ in checked if state == 'answer'}
     uncertain = {scope for scope, state, _, _ in checked if state == 'unverified'}

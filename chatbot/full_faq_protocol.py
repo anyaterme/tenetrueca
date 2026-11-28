@@ -7,9 +7,11 @@ from django.conf import settings
 
 from locations.services import public_centers
 
+from .full_faq_admission import ACTIONS, REASONS
 from .grounding import redact_question
 from .knowledge.conflicts import unsafe_content
 from .knowledge.normalization import fold
+from .knowledge.reviewed_faq import FAQS, VARIANTS, reviewed_answer
 from .safety import ProviderError
 
 CENTER_FIELDS = ('address', 'schedule', 'phone')
@@ -58,6 +60,24 @@ restricciones y excepciones, y para un dato explicativo si ya existe una variant
 Una parte 'grounded' reformula información explicativa de
 una sola FAQ y contiene en quote una cita literal que respalda toda la afirmación.
 
+Si preguntan por la admisión de un artículo concreto (llevar, entregar, depositar o
+publicar, también en un seguimiento), usa UNA parte 'admission' como única parte de esa
+solicitud. Para una lista general usa 'admission_overview' con su FAQ, exclusivamente
+si la persona pide las categorías en general. Distingue
+drop_off (entrega) de list (publicación). En item copia solo el grupo nominal del tramo
+request, con su artículo, en el idioma de la respuesta. Si es una referencia, déjalo vacío.
+Django presenta la conclusión y el motivo a partir de la base y la FAQ que selecciones.
+Interpreta el objeto y sus modificadores. Comprueba exclusiones, medidas y excepciones
+antes de aplicar una categoría admitida. Las categorías excluidas deben estar nombradas
+en la FAQ. Usa usually_oversize para un artículo cuyo modelo convencional claramente
+excede el límite, sin atribuirle medidas concretas. Usa over_limit si las medidas dadas
+superan el máximo. Si el tipo o el tamaño son decisivos y faltan, usa size_unclear.
+Que un objeto quepa no basta para admitirlo. Para un pequeño electrodoméstico identificado
+usa small_appliance; si falta identificarlo, appliance_unspecified. Distingue la entrega
+fuera del catálogo de la publicación. Si no hay una base documentada aplicable, pide
+el dato que falta o indica información insuficiente. Para otros artículos o intenciones
+del mismo turno, devuelve solicitudes separadas en su orden. Estas pautas rigen en ES y EN.
+
 Django dispone de otra fuente oficial para los centros. Si la solicitud pide ubicación,
 dirección, horario publicado o teléfono de un centro identificado, devuelve answer con
 una parte 'center' y el campo address, schedule o phone. Usa el nombre del directorio
@@ -97,9 +117,25 @@ def _enum(values):
 def full_format(knowledge):
     string = {'type': 'string'}
     source_id = _enum(f.source.source_id for f in knowledge.fragments)
+    admission_parts = []
+    admission_sources = []
+    for key, reasons in REASONS.items():
+        reviewed = reviewed_answer(key, knowledge.fragments, knowledge.requested_language)
+        if reviewed:
+            admission_sources.append(reviewed[1].source.source_id)
+            admission_parts.append(_object({
+                'kind': _enum(('admission',)), 'source_id': _enum((reviewed[1].source.source_id,)),
+                'basis': _enum(reasons), 'action': _enum(ACTIONS), 'item': string,
+            }))
+    if admission_sources:
+        admission_parts.append(_object({'kind': _enum(('admission_overview',)), 'source_id': _enum(admission_sources)}))
+    # A generic policy list is an explicit selection, never an ordinary reviewed
+    # answer implicitly substituted for an item-specific decision.
+    reviewed_key = _enum(key for key in (*FAQS, *VARIANTS) if key not in REASONS)
     parts = {'type': 'array', 'items': {'anyOf': [
+            *admission_parts,
             _object({'kind': _enum(('grounded',)), 'source_id': source_id, 'quote': string, 'text': string}),
-            _object({'kind': _enum(('reviewed',)), 'source_id': source_id, 'key': string}),
+            _object({'kind': _enum(('reviewed',)), 'source_id': source_id, 'key': reviewed_key}),
             _object({'kind': _enum(('center',)), 'name': string, 'fields': {'type': 'array', 'items': _enum(CENTER_FIELDS)}}),
     ]}}
     return {'type': 'json_schema', 'name': 'trueca_full_faq', 'strict': True, 'schema': _object({
