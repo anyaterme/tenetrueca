@@ -1,10 +1,9 @@
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from configuration.forms import EmailConfigurationForm, EmailTestForm
-from configuration.permissions import email_configuration_required
+from configuration.permissions import MANAGE_EMAIL, configuration_feature
 from configuration.services import EmailConfigurationService
 
 
@@ -41,8 +40,7 @@ def _page_context(request, *, form=None, test_form=None):
 
 
 @never_cache
-@login_required
-@email_configuration_required
+@configuration_feature(MANAGE_EMAIL)
 def email_configuration(request):
     if request.method == 'POST':
         effective = EmailConfigurationService.effective()
@@ -81,8 +79,7 @@ def email_configuration(request):
 
 
 @require_POST
-@login_required
-@email_configuration_required
+@configuration_feature(MANAGE_EMAIL)
 def reset_email_configuration(request):
     removed = EmailConfigurationService.reset(actor=request.user)
     _set_feedback(
@@ -99,8 +96,7 @@ def reset_email_configuration(request):
 
 
 @require_POST
-@login_required
-@email_configuration_required
+@configuration_feature(MANAGE_EMAIL)
 def test_email_configuration(request):
     form = EmailTestForm(request.POST)
     if not form.is_valid():

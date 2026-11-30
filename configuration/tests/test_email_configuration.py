@@ -33,12 +33,6 @@ class EmailConfigurationTests(TestCase):
         User = get_user_model()
         admin_group, _ = Group.objects.get_or_create(name=ROLE_STAFF_ADMIN)
         manager_group, _ = Group.objects.get_or_create(name=ROLE_STAFF_MANAGER)
-        admin_group.permissions.add(
-            Permission.objects.get(
-                content_type__app_label='configuration',
-                codename='manage_email_configuration',
-            )
-        )
         cls.admin = User.objects.create_user(
             email='email-admin@example.com',
             first_name='Ada',
@@ -48,6 +42,9 @@ class EmailConfigurationTests(TestCase):
             account_status=User.AccountStatus.ACTIVE,
         )
         cls.admin.groups.add(admin_group)
+        cls.admin.user_permissions.add(*Permission.objects.filter(
+            content_type__app_label='configuration', codename__in=('access_configuration', 'manage_email_configuration'),
+        ))
         cls.manager = User.objects.create_user(
             email='email-manager@example.com',
             first_name='Marta',
@@ -81,10 +78,7 @@ class EmailConfigurationTests(TestCase):
             200,
         )
         self.client.force_login(self.manager)
-        self.assertRedirects(
-            self.client.get(reverse('configuration:email')),
-            reverse('backoffice:no_assignment'),
-        )
+        self.assertEqual(self.client.get(reverse('configuration:email')).status_code, 403)
         self.client.force_login(self.citizen)
         self.assertEqual(
             self.client.get(reverse('configuration:email')).status_code,

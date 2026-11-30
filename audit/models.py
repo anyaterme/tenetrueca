@@ -4,6 +4,8 @@ from django.utils import timezone
 
 
 class AuditEvent(models.Model):
+    CONFIGURATION_ACCESS_INITIALIZED = 'configuration.access.initialized'
+
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

@@ -26,6 +26,7 @@ from backoffice.center_filter import (
     filter_reservations_by_admin_centers,
     set_admin_center_filter,
 )
+from configuration.permissions import configuration_permissions
 from backoffice.models import StaffAuditEvent, StaffInvitation
 from backoffice.permissions import staff_management_required
 from backoffice.services import (
@@ -632,6 +633,11 @@ def team_grant_existing(request):
     try:
         with transaction.atomic():
             target = User.objects.select_for_update().get(pk=target.pk)
+            if target.is_superuser or (
+                not target.has_usable_password()
+                and configuration_permissions().filter(user=target).exists()
+            ):
+                raise PermissionDenied
             previous_role = staff_role_value(target)
             was_staff = target.is_staff
             was_active = target.is_active
@@ -840,6 +846,8 @@ def _member_state_change(request, pk, action):
             audit_action = StaffAuditEvent.Action.DEACTIVATED
             message = 'El acceso de la persona del equipo se ha desactivado.'
         elif action == 'reactivate':
+            if member.is_superuser and not request.user.is_superuser:
+                raise PermissionDenied
             member.is_active = True
             member.account_status = User.AccountStatus.ACTIVE
             member.deactivated_at = None

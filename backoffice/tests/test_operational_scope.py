@@ -29,11 +29,10 @@ class OperationalScopeTests(TestCase):
         cls.manager_group, _ = Group.objects.get_or_create(name=ROLE_STAFF_MANAGER)
         cls.admin_group.permissions.add(
             *Permission.objects.filter(
-                content_type__app_label__in=('accounts', 'configuration'),
+                content_type__app_label='accounts',
                 codename__in=(
                     'manage_staff',
                     'view_user',
-                    'manage_email_configuration',
                 ),
             )
         )
@@ -193,7 +192,10 @@ class OperationalScopeTests(TestCase):
         self.login(self.admin)
         self.assertEqual(self.client.get(reverse('backoffice:team_list')).status_code, 200)
 
-    def test_04_administrator_can_access_configuration(self):
+    def test_04_explicitly_authorized_administrator_can_access_configuration(self):
+        self.admin.user_permissions.add(*Permission.objects.filter(
+            content_type__app_label='configuration', codename__in=('access_configuration', 'manage_email_configuration'),
+        ))
         self.login(self.admin)
         self.assertEqual(self.client.get(reverse('configuration:email')).status_code, 200)
 
@@ -263,7 +265,8 @@ class OperationalScopeTests(TestCase):
         self.assert_no_scope_redirect(reverse('backoffice:team_list'))
 
     def test_16_manager_without_center_cannot_access_configuration(self):
-        self.assert_no_scope_redirect(reverse('configuration:email'))
+        self.login(self.manager_without_center)
+        self.assertEqual(self.client.get(reverse('configuration:email')).status_code, 403)
 
     def test_17_manager_with_center_can_access_summary(self):
         self.login(self.manager_a)

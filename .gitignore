@@ -36,6 +36,7 @@ db.sqlite3
 !catalog/migrations/0007_seed_rae.py
 !backoffice/migrations/0004_inclusive_role_labels.py
 !core/migrations/0001_inclusive_role_names.py
+!configuration/migrations/0003_individual_access.py
 
 # Local and secret settings
 local_settings.py
@@ -70,6 +71,7 @@ deploy
 !chatbot/README.md
 
 # Versioned evaluation specification and validation report; outputs stay outside Git.
+!docs/configuracion-acceso-individual.md
 !docs/rae.md
 !docs/chatbot/phase2_final_validation.md
 !docs/chatbot/phase2_review_template.md

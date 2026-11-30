@@ -15,3 +15,8 @@ class AuditEventAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.action == AuditEvent.CONFIGURATION_ACCESS_INITIALIZED:
+            return False
+        return super().has_delete_permission(request, obj)

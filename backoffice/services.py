@@ -77,7 +77,7 @@ def assign_staff_role(user, role, *, center=None):
         codename='manage_staff',
     )
     role_groups = Group.objects.filter(name__in=ROLE_GROUP_NAMES.values())
-    user.groups.remove(*role_groups)
+    user.groups.remove(*role_groups.exclude(name=ROLE_GROUP_NAMES[role]))
     user.user_permissions.remove(manage_staff_permission)
     user.groups.add(Group.objects.get(name=ROLE_GROUP_NAMES[role]))
     accesses = UserCenterAccess.objects.select_for_update().filter(user=user)

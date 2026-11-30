@@ -1,11 +1,79 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.auth.admin import GroupAdmin, UserAdmin as DjangoUserAdmin
+from django.contrib.auth.forms import UsernameField
+from django.contrib.auth.models import Group
+from django.utils.translation import gettext_lazy as _
+
+from configuration.permissions import configuration_permissions, eligible_profile
 
 from accounts.models import MagicLoginToken, RegistrationVerificationToken, User, UserCenterAccess
 
 
+class TechnicalIdentityAdminMixin:
+    """Identity writers can change credentials and promote users through groups."""
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser and super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_delete_permission(request, obj)
+
+
+admin.site.unregister(Group)
+
+
+@admin.register(Group)
+class TechnicalGroupAdmin(TechnicalIdentityAdminMixin, GroupAdmin):
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == 'permissions':
+            kwargs['queryset'] = db_field.remote_field.model.objects.exclude(
+                pk__in=configuration_permissions(),
+            )
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+
+
+class OptionalUsernameField(UsernameField):
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.strip()
+        if value in self.empty_values:
+            return None
+        return super().to_python(value)
+
+
+class TechnicalUserChangeForm(DjangoUserAdmin.form):
+    class Meta(DjangoUserAdmin.form.Meta):
+        field_classes = {'username': OptionalUsernameField}
+
+    def clean(self):
+        cleaned = super().clean()
+        selected = cleaned.get('user_permissions')
+        groups = cleaned.get('groups')
+        if selected is None or groups is None:
+            return cleaned
+        scope = configuration_permissions()
+        requested = selected.filter(pk__in=scope)
+        if not requested.exists() or eligible_profile(
+            active=cleaned.get('is_active'), staff=cleaned.get('is_staff'),
+            status=cleaned.get('account_status'), groups=groups,
+        ):
+            return cleaned
+        if requested.exclude(pk__in=self.instance.user_permissions.all()).exists():
+            self.add_error('user_permissions', _(
+                'Configuración requiere una cuenta activa del equipo con perfil Administración.'
+            ))
+        else:
+            # A demotion/deactivation revokes previously selected grants.
+            cleaned['user_permissions'] = selected.exclude(pk__in=scope)
+        return cleaned
+
+
 @admin.register(User)
-class UserAdmin(DjangoUserAdmin):
+class UserAdmin(TechnicalIdentityAdminMixin, DjangoUserAdmin):
+    form = TechnicalUserChangeForm
     ordering = ('email',)
     list_display = ('email', 'username', 'first_name', 'last_name', 'account_status', 'is_staff')
     list_filter = ('account_status', 'is_staff', 'is_superuser', 'is_active')

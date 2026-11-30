@@ -1,29 +1,61 @@
-from functools import wraps
+"""Direct backoffice grants. Django's global permission backend stays unchanged."""
+from django.contrib.auth.models import Permission
 
-from django.core.exceptions import PermissionDenied
-
-
-MANAGE_EMAIL_CONFIGURATION_PERMISSION = (
-    'configuration.manage_email_configuration'
-)
+from accounts.models import User
+from core.permissions import user_can_access_backoffice
+from core.roles import ROLE_STAFF_ADMIN
 
 
-def user_can_manage_email_configuration(user):
-    from core.permissions import user_is_manager
+ACCESS_CONFIGURATION = 'access_configuration'
+MANAGE_EMAIL = 'manage_email_configuration'
+FEATURE_PERMISSIONS = frozenset({MANAGE_EMAIL})
+CONFIGURATION_PERMISSIONS = FEATURE_PERMISSIONS | {ACCESS_CONFIGURATION}
 
-    return bool(
-        user.is_authenticated
-        and user.is_active
-        and not user_is_manager(user)
-        and user.has_perm(MANAGE_EMAIL_CONFIGURATION_PERMISSION)
+
+def configuration_permissions(using='default'):
+    return Permission.objects.using(using).filter(
+        content_type__app_label='configuration',
+        codename__in=CONFIGURATION_PERMISSIONS,
     )
 
 
-def email_configuration_required(view_func):
-    @wraps(view_func)
-    def wrapped(request, *args, **kwargs):
-        if not user_can_manage_email_configuration(request.user):
-            raise PermissionDenied
-        return view_func(request, *args, **kwargs)
+def eligible_profile(*, active, staff, status, groups):
+    return (
+        active and staff and status == User.AccountStatus.ACTIVE
+        and groups.filter(name=ROLE_STAFF_ADMIN).exists()
+    )
 
-    return wrapped
+
+def eligible_for_configuration(user):
+    return (
+        user.is_authenticated and user.is_staff and user_can_access_backoffice(user)
+        and eligible_profile(active=user.is_active, staff=user.is_staff,
+                             status=user.account_status, groups=user.groups)
+    )
+
+
+def direct_configuration_grants(user):
+    if not eligible_for_configuration(user):
+        return frozenset()
+    permissions = configuration_permissions(user._state.db).filter(user=user)
+    return frozenset(permissions.values_list('codename', flat=True))
+
+
+def can_access_configuration(grants):
+    return ACCESS_CONFIGURATION in grants
+
+
+def can_use_configuration_feature(grants, feature):
+    return can_access_configuration(grants) and feature in FEATURE_PERMISSIONS and feature in grants
+
+
+def configuration_feature(feature):
+    """Declare a view's requirement for ConfigurationMiddleware."""
+    if feature not in FEATURE_PERMISSIONS:
+        raise ValueError(f'Unknown configuration feature: {feature}')
+
+    def decorate(view):
+        view.configuration_feature = feature
+        return view
+
+    return decorate

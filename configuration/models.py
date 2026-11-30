@@ -67,6 +67,7 @@ class EmailConfiguration(TimeStampedModel):
         verbose_name = 'configuración de correo electrónico'
         verbose_name_plural = 'configuración de correo electrónico'
         permissions = [
+            ('access_configuration', 'Puede acceder a Configuración'),
             ('manage_email_configuration', 'Puede gestionar la configuración de correo'),
         ]
         constraints = [
