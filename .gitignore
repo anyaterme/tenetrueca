@@ -92,6 +92,7 @@ deploy/*
 deploy/staging/*.env
 deploy/staging/secrets/
 !deploy/e34_release.py
+!deploy/update.sh
 !deploy/update-app.sh
 !deploy/E34_RELEASE.md
 !deploy/tests/

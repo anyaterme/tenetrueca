@@ -17,6 +17,11 @@ args = sys.argv[1:]
 with open(os.environ['TRUECA_TEST_LOG'], 'a') as stream:
     stream.write(json.dumps([name, *args]) + '\\n')
 case = os.environ['TRUECA_TEST_CASE']
+if name == 'id':
+    if case == 'missing_static_user': sys.exit(1)
+    if args == ['-u', 'danidiaz']: print('1502')
+    elif args == ['-g', 'danidiaz']: print('1601')
+    else: sys.exit(1)
 if name == 'flock':
     sys.exit(1 if case == 'locked' else 0)
 if name == 'git':
@@ -54,11 +59,11 @@ class DeploymentScriptTests(unittest.TestCase):
             base = Path(temporary)
             binaries = base / 'bin'
             binaries.mkdir()
-            for name in ('docker', 'git', 'flock'):
+            for name in ('docker', 'git', 'flock', 'id'):
                 executable = binaries / name
                 executable.write_text('#!' + sys.executable + '\n' + FAKE_COMMAND)
                 executable.chmod(0o755)
-            cases = ('success', 'dirty', 'locked', 'diverged', 'collision',
+            cases = ('success', 'missing_static_user', 'dirty', 'locked', 'diverged', 'collision',
                      'missing_migration', 'invalid_config', 'migration_failure')
             for case in cases:
                 with self.subTest(case=case):
@@ -106,6 +111,11 @@ class DeploymentScriptTests(unittest.TestCase):
                         collected = next(i for i, event in enumerate(events) if event[-2:] == ['collectstatic', '--noinput'])
                         self.assertLess(migrated, collected)
                         self.assertLess(collected, events.index(starts[0]))
+                        self.assertEqual([event for event in events if '--user' in event], [events[collected]])
+                        collect_args = events[collected]
+                        user_option = collect_args.index('--user')
+                        self.assertEqual(collect_args[user_option + 1], '1502:1601')
+                        self.assertLess(user_option, collect_args.index('app'))
                         self.assertIn(['created_mode', 0o644], events)
                         for public_tree in ('static', 'staticfiles'):
                             for path in (root / 'app' / public_tree).rglob('*'):
@@ -119,6 +129,8 @@ class DeploymentScriptTests(unittest.TestCase):
                     else:
                         self.assertNotEqual(result.returncode, 0)
                         self.assertFalse(starts)
+                        if case == 'missing_static_user':
+                            self.assertFalse(any(event[0] == 'docker' for event in events))
                     self.assertEqual(secret.stat().st_mode & 0o777, 0o600)
                     self.assertEqual(private.stat().st_mode & 0o777, 0o600)
                     self.assertEqual(private.parent.stat().st_mode & 0o777, 0o700)
