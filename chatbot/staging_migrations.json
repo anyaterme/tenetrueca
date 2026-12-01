@@ -52,7 +52,7 @@
   "locations/migrations/0001_initial.py": "ebdea0381fa986644367c8d09cb2ce30abc2a7f420776d287369c89093275f44",
   "locations/migrations/0002_recyclingcenter_show_on_public_map.py": "1a9aca12310555a44894c42689ed0cdeaa666d163fca8b4db1e5f709f363ca1c",
   "locations/migrations/0003_alter_recyclingcenter_slug.py": "fca2f4df2ea40b1b4462c84d5434becf903dd07e3c20272f479c93b8ede20488",
-  "locations/migrations/0004_center_archive.py": "56ba47c9f7e4bdb5c5136a985e4249ae8df6a35c5fe632067add9809ce29a6ba",
+  "locations/migrations/0004_center_archive.py": "aa757d1671ddeb5211648edb114131f359c410baa8e55ed62c103a2e59d14814",
   "locations/migrations/0005_archive_permission.py": "57ab5eaa3782a0d9458350d327435abaf9584f0bdd93b05fb8f407b39f7ed890",
   "locations/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "moderation/migrations/0001_initial.py": "95f8c3f168e8637d4a1f1dfe5393165a9cded2d888e957f995c978c96e897da6",
