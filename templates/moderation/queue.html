@@ -45,7 +45,7 @@
             <dl class="staff-row__meta">
               <div><dt>Enviada por</dt><dd>{{ publication.submitter.get_full_name|default:publication.submitter.email }}</dd></div>
               <div><dt>Fecha</dt><dd>{{ publication.submitted_at|date:"d/m/Y H:i" }}</dd></div>
-              <div><dt>Punto habitual</dt><dd>{{ publication.submitter.habitual_recycling_center|default:"No indicado" }}</dd></div>
+              <div><dt>Punto habitual</dt><dd>{{ publication.assigned_center|default:"No indicado" }}</dd></div>
             </dl>
             <a class="staff-row__link" href="{% url 'moderation:detail' publication.pk %}">Abrir revisión <span aria-hidden="true">→</span></a>
           </div>

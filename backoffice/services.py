@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 import hashlib
 import secrets
 from dataclasses import dataclass
@@ -66,11 +67,11 @@ def staff_role_label(user):
     return dict(StaffInvitation.Role.choices).get(value, 'Sin rol')
 
 
-@transaction.atomic
+@center_transaction()
 def assign_staff_role(user, role, *, center=None):
     if role not in StaffInvitation.Role.values:
         raise ValidationError('El rol seleccionado no es válido.')
-    if center is not None and not center.is_active:
+    if center is not None and not type(center).objects.filter(pk=center.pk, is_active=True).exists():
         raise ValidationError('El punto limpio seleccionado no está activo.')
     manage_staff_permission = Permission.objects.get(
         content_type__app_label='accounts',

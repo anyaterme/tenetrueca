@@ -17,6 +17,7 @@ class AuditEventAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        if obj is not None and obj.action == AuditEvent.CONFIGURATION_ACCESS_INITIALIZED:
+        if obj is not None and obj.action in (AuditEvent.CONFIGURATION_ACCESS_INITIALIZED,
+                                              'center.archived', 'center.archive_permission.initialized'):
             return False
         return super().has_delete_permission(request, obj)

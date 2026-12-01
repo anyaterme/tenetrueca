@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from datetime import timedelta
 from io import BytesIO
 from uuid import UUID, uuid4
@@ -88,7 +89,7 @@ def _active_qs():
     )
 
 
-@transaction.atomic
+@center_transaction()
 def create_reservation(*, inventory_item_id, user):
     if not user.is_authenticated or not user.is_active:
         raise PermissionDenied
@@ -144,7 +145,7 @@ def create_reservation(*, inventory_item_id, user):
     return reservation
 
 
-@transaction.atomic
+@center_transaction()
 def cancel_reservation(*, reservation_public_id, user):
     reservation = (
         _active_qs()
@@ -162,8 +163,9 @@ def cancel_reservation(*, reservation_public_id, user):
     previous_status = item.status
     reservation.status = Reservation.Status.CANCELLED
     reservation.cancelled_at = now
+    reservation.closed_center_id = item.center_id
     reservation.invalidate_qr(now)
-    reservation.save(update_fields=['status', 'cancelled_at', 'qr_invalidated_at', 'updated_at'])
+    reservation.save(update_fields=['closed_center', 'status', 'cancelled_at', 'qr_invalidated_at', 'updated_at'])
 
     released = False
     item = (
@@ -194,7 +196,7 @@ def cancel_reservation(*, reservation_public_id, user):
     return reservation, released
 
 
-@transaction.atomic
+@center_transaction()
 def expire_reservation(*, reservation_id, now=None):
     now = now or timezone.now()
     try:
@@ -212,8 +214,9 @@ def expire_reservation(*, reservation_id, now=None):
     item = InventoryItem.objects.select_for_update().get(pk=reservation.inventory_item_id)
     previous_status = item.status
     reservation.status = Reservation.Status.EXPIRED
+    reservation.closed_center_id = item.center_id
     reservation.invalidate_qr(now)
-    reservation.save(update_fields=['status', 'qr_invalidated_at', 'updated_at'])
+    reservation.save(update_fields=['closed_center', 'status', 'qr_invalidated_at', 'updated_at'])
 
     released = False
     item = (
@@ -299,7 +302,7 @@ def register_pickup_attempt(*, token, operator):
     return reservation
 
 
-@transaction.atomic
+@center_transaction()
 def complete_pickup(*, token, operator):
     reservation = reservation_from_qr_token(token)
     assert_operator_can_pickup(operator, reservation)

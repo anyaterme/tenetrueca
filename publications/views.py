@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -316,7 +317,7 @@ def _photo_first_entry(request, publication=None):
 
 
 def _save_citizen_draft(request, form):
-    with transaction.atomic():
+    with center_transaction():
         publication = form.save(commit=False)
         publication.submitter = request.user
         publication.status_changed_at = timezone.now()
@@ -364,7 +365,7 @@ def publication_edit(request, pk):
                     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                         return JsonResponse({'errors': form.errors.get_json_data()}, status=400)
                     return render(request, 'publications/publication_form.html', _publication_form_context(form, publication))
-                with transaction.atomic():
+                with center_transaction():
                     publication = form.save(commit=False)
                     publication.status_changed_at = timezone.now()
                     publication.save()
@@ -398,7 +399,7 @@ def publication_withdraw(request, pk):
     form = PublicationWithdrawalForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         before = _publication_snapshot(publication)
-        with transaction.atomic():
+        with center_transaction():
             publication.status = Publication.Status.WITHDRAWN
             publication.withdrawn_at = timezone.now()
             publication.status_changed_at = publication.withdrawn_at

@@ -49,7 +49,7 @@ def create_reservation_view(request, reference):
 def reservation_list(request):
     reservations = (
         Reservation.objects.filter(user=request.user)
-        .select_related('inventory_item', 'inventory_item__center')
+        .select_related('inventory_item', 'closed_center', 'inventory_item__center')
         .order_by('-reserved_at')
     )
     reservation_cards = []
@@ -67,7 +67,7 @@ def reservation_list(request):
 @login_required
 def reservation_detail(request, public_id):
     reservation = get_object_or_404(
-        Reservation.objects.select_related('inventory_item', 'inventory_item__center', 'pickup_center'),
+        Reservation.objects.select_related('inventory_item', 'closed_center', 'inventory_item__center', 'pickup_center'),
         public_id=public_id,
         user=request.user,
     )

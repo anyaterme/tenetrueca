@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from pathlib import Path
 from uuid import uuid4
 
@@ -26,6 +27,13 @@ class Publication(TimeStampedModel):
         APPROVED = 'approved', 'Aprobada'
         REJECTED = 'rejected', 'Rechazada'
         WITHDRAWN = 'withdrawn', 'Retirada'
+
+    routed_center = models.ForeignKey('locations.RecyclingCenter', null=True, editable=False,
+                                     on_delete=models.PROTECT, related_name='routed_publications')
+
+    @property
+    def assigned_center(self):
+        return self.routed_center or self.submitter.habitual_recycling_center
 
     submitter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -84,10 +92,19 @@ class Publication(TimeStampedModel):
         if category is not None and not category.is_available_for_publication():
             raise ValidationError({'category': 'Selecciona una categoría activa.'})
 
-    @transaction.atomic
+    @center_transaction()
     def save(self, *args, **kwargs):
         if not self._state.adding:
-            Publication.objects.select_for_update().only('pk').get(pk=self.pk)
+            # Only a recorded center archive may change this routing override.
+            self.routed_center_id = Publication.objects.select_for_update().values_list('routed_center_id', flat=True).get(pk=self.pk)
+        if self.status in (self.Status.PENDING_REVIEW, self.Status.CHANGES_REQUESTED, self.Status.APPROVED):
+            from locations.models import RecyclingCenter
+            if self.routed_center_id:
+                archived = RecyclingCenter.objects.filter(pk=self.routed_center_id, archived_at__isnull=False).exists()
+            else:
+                archived = RecyclingCenter.objects.filter(habitual_users__pk=self.submitter_id, archived_at__isnull=False).exists()
+            if archived and not hasattr(self, 'inventory_object'):
+                raise ValidationError('La publicación necesita un punto limpio operativo.')
         self.full_clean()
         return super().save(*args, **kwargs)
 

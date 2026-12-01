@@ -44,3 +44,14 @@
   .centers-map-intro { min-height: 300px; padding: 1.5rem; }
   .center-coordinates { grid-template-columns: 1fr; gap: 0; }
 }
+
+.centers-archive-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: .75rem;
+}
+
+.centers-archive-tabs a[aria-current="page"] {
+  font-weight: 700;
+}

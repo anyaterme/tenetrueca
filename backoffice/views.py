@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
@@ -98,7 +99,7 @@ def _dashboard_tasks(request, centers):
         publications = filter_publications_by_admin_centers(request, publications)
         publications = (
             publications
-            .select_related('submitter', 'category', 'submitter__habitual_recycling_center')
+            .select_related('submitter', 'category', 'submitter__habitual_recycling_center','routed_center')
             .order_by('submitted_at', 'pk')[:6]
         )
         for publication in publications:
@@ -108,7 +109,7 @@ def _dashboard_tasks(request, centers):
                     'kind_label': 'Moderación',
                     'title': publication.title,
                     'person': publication.submitter.get_full_name() or publication.submitter.email,
-                    'center': publication.submitter.habitual_recycling_center,
+                    'center': publication.assigned_center,
                     'status_label': 'Por moderar',
                     'status_tone': 'warning',
                     'waiting_label': _elapsed_label(publication.submitted_at),
@@ -129,7 +130,7 @@ def _dashboard_tasks(request, centers):
         publications = filter_publications_by_admin_centers(request, publications)
         publications = (
             publications
-            .select_related('submitter', 'category', 'submitter__habitual_recycling_center')
+            .select_related('submitter', 'category', 'submitter__habitual_recycling_center','routed_center')
             .order_by('approved_at', 'pk')[:6]
         )
         for publication in publications:
@@ -139,7 +140,7 @@ def _dashboard_tasks(request, centers):
                     'kind_label': 'Recepción',
                     'title': publication.title,
                     'person': publication.submitter.get_full_name() or publication.submitter.email,
-                    'center': publication.submitter.habitual_recycling_center,
+                    'center': publication.assigned_center,
                     'status_label': 'Aprobada',
                     'status_tone': 'success',
                     'waiting_label': _elapsed_label(publication.approved_at),
@@ -520,7 +521,7 @@ def team_add(request):
         if existing_user is None:
             temporary_password = None
             try:
-                with transaction.atomic():
+                with center_transaction():
                     user = User(
                         email=email,
                         first_name=form.cleaned_data['first_name'].strip(),
@@ -635,7 +636,7 @@ def team_grant_existing(request):
 
     temporary_password = None
     try:
-        with transaction.atomic():
+        with center_transaction():
             target = User.objects.select_for_update().get(pk=target.pk)
             if target.is_superuser or (
                 not target.has_usable_password()
@@ -777,7 +778,7 @@ def team_detail(request, pk):
         except ValidationError as error:
             form.add_error('role', error.messages[0])
         else:
-            with transaction.atomic():
+            with center_transaction():
                 form.save()
                 assign_staff_role(
                     member,
@@ -838,7 +839,7 @@ def team_email_access(request, pk):
     form = StaffEmailAccessForm(request.POST)
     if not form.is_valid():
         return HttpResponseBadRequest()
-    with transaction.atomic():
+    with center_transaction():
         member = get_object_or_404(get_user_model().objects.select_for_update(), pk=pk, is_staff=True)
         if not eligible_for_configuration(member):
             raise PermissionDenied
@@ -856,7 +857,7 @@ def _member_state_change(request, pk, action):
     if request.method != 'POST':
         raise PermissionDenied
     User = get_user_model()
-    with transaction.atomic():
+    with center_transaction():
         member = get_object_or_404(
             User.objects.select_for_update(), pk=pk, is_staff=True
         )
@@ -974,7 +975,7 @@ def staff_invitation_accept(request, token):
     )
     form = SetPasswordForm(pending.user, request.POST or None) if requires_password else None
     if request.method == 'POST' and (form is None or form.is_valid()):
-        with transaction.atomic():
+        with center_transaction():
             if form is not None:
                 form.save()
                 pending.user.must_change_password = False

@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 """Synchronous citizen analysis and atomic, idempotent submission confirmation."""
 import hashlib
 import json
@@ -291,7 +292,7 @@ def update_preparation(preparation_id, form):
     return preparation
 
 
-@transaction.atomic
+@center_transaction()
 def confirm_preparation(preparation_id, user, final_data, *, expected_version):
     user = get_user_model().objects.select_for_update(of=('self',)).select_related(
         'habitual_recycling_center'
@@ -366,8 +367,8 @@ def confirm_preparation(preparation_id, user, final_data, *, expected_version):
     event = AuditEvent.objects.create(
         actor=user, action='publication.submitted', entity='Publication', entity_id=str(publication.pk),
         source='web', before=before, after={**final_data, 'status': publication.status},
-        metadata={'center_id': user.habitual_recycling_center_id,
-                  'center_name': user.habitual_recycling_center.name if user.habitual_recycling_center_id else None,
+        metadata={'center_id': publication.routed_center_id or user.habitual_recycling_center_id,
+                  'center_name': publication.assigned_center.name if publication.assigned_center else None,
                   'destination': category.destination,
                   'preparation_id': str(preparation.pk), 'preanalysis_id': evaluation.pk,
                   'accepted_suggestions': preparation.selected_suggestions, 'preanalysis_reused': reusable,

@@ -15,7 +15,7 @@
       <dl class="review-data">
         <div><dt>Persona</dt><dd>{{ reservation.user.get_full_name|default:reservation.user.email }}</dd></div>
         <div><dt>Objeto</dt><dd>{{ reservation.inventory_item.reference }}</dd></div>
-        <div><dt>Punto Limpio</dt><dd>{{ reservation.inventory_item.center.name }}</dd></div>
+        <div><dt>Punto Limpio</dt><dd>{{ reservation.display_center.name|default:"Sin constancia" }}</dd></div>
         <div><dt>Fecha límite</dt><dd>{{ reservation.expires_at|date:"d/m/Y H:i" }}</dd></div>
       </dl>
     </section>

@@ -124,9 +124,15 @@ def reception_detail(request, pk):
     if accepted_item is not None:
         center_id = accepted_item.center_id
         if accepted_inspection and accepted_item.receipt_destination == Destination.RECYCLING:
-            center_id = accepted_inspection.center_id
+            center_id = publication.routed_center_id or accepted_inspection.center_id
         if not centers.filter(pk=center_id).exists():
             raise PermissionDenied
+    if publication.routed_center_id:
+        centers = centers.filter(pk=publication.routed_center_id)
+    if request.method == 'POST' and request.POST.get('action') == 'finish_transfer' and accepted_item:
+        from inventory.services import finish_transfer
+        finish_transfer(publication_id=pk, operator=request.user)
+        return redirect('inventory:reception_detail', pk=pk)
     form = ReceptionInspectionForm(
         request.POST or None, centers=centers,
         initial={'previous_inspection': publication.staff_inspections[0].pk if publication.staff_inspections else 0},

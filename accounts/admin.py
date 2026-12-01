@@ -31,7 +31,7 @@ class TechnicalGroupAdmin(TechnicalIdentityAdminMixin, GroupAdmin):
         if db_field.name == 'permissions':
             kwargs['queryset'] = db_field.remote_field.model.objects.exclude(
                 pk__in=configuration_permissions(),
-            )
+            ).exclude(content_type__app_label='locations', codename='archive_recyclingcenter')
         return super().formfield_for_manytomany(db_field, request, **kwargs)
 
 
@@ -73,6 +73,18 @@ class TechnicalUserChangeForm(DjangoUserAdmin.form):
 
 @admin.register(User)
 class UserAdmin(TechnicalIdentityAdminMixin, DjangoUserAdmin):
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'habitual_recycling_center':
+            from django.db.models import Q
+            from locations.models import RecyclingCenter
+            match = request.resolver_match
+            user_id = match.kwargs.get('object_id') if match else None
+            selectable = Q(archived_at=None)
+            if user_id and str(user_id).isdecimal():
+                selectable |= Q(habitual_users__pk=user_id)
+            kwargs['queryset'] = RecyclingCenter.objects.filter(selectable).distinct()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
     form = TechnicalUserChangeForm
     ordering = ('email',)
     list_display = ('email', 'username', 'first_name', 'last_name', 'account_status', 'is_staff')
@@ -100,6 +112,17 @@ class UserAdmin(TechnicalIdentityAdminMixin, DjangoUserAdmin):
 
 @admin.register(UserCenterAccess)
 class UserCenterAccessAdmin(admin.ModelAdmin):
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'center':
+            kwargs['queryset'] = db_field.remote_field.model.objects.filter(archived_at=None)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+    def has_change_permission(self, request, obj=None):
+        return not (obj and obj.center.archived_at) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return not (obj and obj.center.archived_at) and super().has_delete_permission(request, obj)
+
     list_display = ('user', 'center', 'role', 'is_active')
     list_filter = ('role', 'is_active', 'center')
     search_fields = ('user__email', 'center__name')

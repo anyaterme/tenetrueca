@@ -89,6 +89,8 @@ def publication_operational_center():
         publication_id=OuterRef('pk'), decision=ReceptionInspection.Decision.ACCEPT
     )
     return Coalesce(
+        Case(When(~current_transfer(), then='inventory_object__center_id')),
+        'routed_center_id',
         Case(When(current_transfer(), then=Subquery(accepted.order_by().values('center_id')[:1]))),
         'inventory_object__center_id', 'submitter__habitual_recycling_center_id',
         output_field=BigIntegerField(),
@@ -107,7 +109,7 @@ def scope_publications(user, queryset):
         return queryset.filter(operational_center_id=scope.center.pk)
     # An earlier RAEE submission must never restrict an ordinary exchange workflow.
     return queryset.filter(
-        ~current_transfer() | Q(operational_center_id__in=allowed_reception_centers(user))
+        (~current_transfer() & Q(routed_center__isnull=True)) | Q(operational_center_id__in=allowed_reception_centers(user))
     )
 
 

@@ -1,0 +1,11 @@
+{% extends "locations/staff_base.html" %}{% load i18n %}
+{% block title %}{% translate "Histórico de puntos limpios" %} · TRUEC@{% endblock %}
+{% block staff_title %}{% translate "Histórico de puntos limpios" %}{% endblock %}
+{% block staff_content %}{% include "locations/archive_tabs.html" with historical=True %}
+<form method="get" class="staff-panel staff-form" role="search">{% for field in form %}{% include "components/form_field.html" with field=field %}{% endfor %}
+<button class="button button--secondary">{% translate "Filtrar" %}</button></form>
+<div class="centers-admin-grid">{% for row in page_obj %}<article class="staff-panel"><h2>{{ row.origin }}</h2>
+<p>{% translate "Archivado" %} · {{ row.occurred_at }} · {{ row.actor.get_full_name }}</p><p>{% translate "Destino" %} · {{ row.destination }}</p>
+<a href="{% url 'locations:archive_detail' row.origin_id %}">{% translate "Consultar ficha histórica" %}</a></article>
+{% empty %}<p>{% translate "No hay centros archivados que coincidan." %}</p>{% endfor %}</div>
+{% include "components/staff_pagination.html" %}{% endblock %}

@@ -1,5 +1,6 @@
 {% extends "layouts/backoffice.html" %}
 
+{% load i18n %}
 {% block title %}Recibir {{ publication.title }} · TRUEC@{% endblock %}
 {% block staff_breadcrumb %}Recepción de objeto{% endblock %}
 {% block staff_title %}{{ publication.title }}{% endblock %}
@@ -32,8 +33,9 @@
         {% if publication.category.destination == 'recycling' %}<p class="staff-guidance">Depositar en el contenedor de RAEE para su traslado a la planta de transferencia.</p>{% endif %}
         {% if accepted_item %}
           <div class="staff-success"><strong>Objeto aceptado</strong>
-            <p>Referencia {{ accepted_item.reference }} · {% if accepted_item.receipt_destination == 'recycling' and accepted_inspection %}{{ accepted_inspection.center.name }}{% else %}{{ accepted_item.center.name }}{% endif %}</p>
-            {% if accepted_item.receipt_destination == 'recycling' %}<p>Recibido para transferencia. Se han abonado 100 puntos.</p>{% else %}<a href="{% url 'catalog:detail' reference=accepted_item.reference %}">Ver en el catálogo</a>{% endif %}
+            <p>Referencia {{ accepted_item.reference }} · {% translate "Centro de recepción" %} · {{ accepted_inspection.center.name|default:"Sin constancia" }}</p><p>{% translate "Ubicación operativa" %} · {{ accepted_item.center.name }}</p>
+            {% if accepted_item.receipt_destination == 'recycling' %}{% if accepted_item.status == 'transferred' %}<p>{% translate "Transferencia finalizada" %}</p>{% else %}<p>Recibido para transferencia. Se han abonado 100 puntos.</p>
+              <form method="post">{% csrf_token %}<button class="button button--secondary" name="action" value="finish_transfer">{% translate "Confirmar entrega en planta" %}</button></form>{% endif %}{% else %}<a href="{% url 'catalog:detail' reference=accepted_item.reference %}">Ver en el catálogo</a>{% endif %}
           </div>
         {% else %}
           <form class="staff-form" method="post" novalidate>

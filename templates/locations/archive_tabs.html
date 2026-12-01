@@ -1,0 +1,7 @@
+{% load i18n %}
+<nav class="centers-archive-tabs" aria-label="{% translate 'Puntos limpios' %}">
+  <a class="button {% if historical %}button--secondary{% else %}button--primary{% endif %}"
+     href="{% url 'locations:manage_list' %}" {% if not historical %}aria-current="page"{% endif %}>{% translate "Puntos limpios" %}</a>
+  <a class="button {% if historical %}button--primary{% else %}button--secondary{% endif %}"
+     href="{% url 'locations:history' %}" {% if historical %}aria-current="page"{% endif %}>{% translate "Histórico" %}</a>
+</nav>

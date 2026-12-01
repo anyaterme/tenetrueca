@@ -54,6 +54,15 @@ class Reservation(TimeStampedModel):
         on_delete=models.PROTECT,
         related_name='completed_reservation_pickups',
     )
+    closed_center = models.ForeignKey('locations.RecyclingCenter', null=True, editable=False,
+                                     on_delete=models.PROTECT, related_name='closed_reservations')
+
+    @property
+    def display_center(self):
+        if self.status == self.Status.ACTIVE:
+            return self.inventory_item.center
+        return self.pickup_center or self.closed_center
+
     notes = models.TextField(blank=True)
 
     class Meta:
@@ -84,7 +93,7 @@ class Reservation(TimeStampedModel):
         if self.status != self.Status.ACTIVE or not self.inventory_item_id:
             return
 
-        if not InventoryItem.objects.for_exchange().filter(pk=self.inventory_item_id).exists():
+        if not InventoryItem.objects.for_exchange().filter(pk=self.inventory_item_id, center__archived_at=None).exists():
             raise ValidationError({'inventory_item': 'El objeto no está disponible para reserva.'})
         item_data = (
             InventoryItem.objects.filter(pk=self.inventory_item_id)
@@ -109,8 +118,10 @@ class Reservation(TimeStampedModel):
             )
 
     def save(self, *args, **kwargs):
-        self.full_clean()
-        return super().save(*args, **kwargs)
+        from locations.locking import center_transaction
+        with center_transaction():
+            self.full_clean()
+            return super().save(*args, **kwargs)
 
     def qr_token(self):
         return signing.dumps(

@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
@@ -295,7 +296,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         )
         reservations = (
             Reservation.objects.filter(user=user)
-            .select_related('inventory_item', 'inventory_item__center')
+            .select_related('inventory_item', 'closed_center', 'inventory_item__center')
             .order_by('-reserved_at', '-pk')
         )
         context.update(
@@ -318,6 +319,10 @@ class ProfileUpdateView(LoginRequiredMixin, FormView):
     form_class = ProfileUpdateForm
     template_name = 'accounts/profile_edit.html'
     success_url = reverse_lazy('profile')
+
+    @center_transaction()
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

@@ -96,3 +96,10 @@ deploy/staging/secrets/
 !deploy/E34_RELEASE.md
 !deploy/tests/
 !deploy/tests/*.py
+
+!locations/migrations/0004_center_archive.py
+!locations/migrations/0005_archive_permission.py
+!publications/migrations/0003_center_archive.py
+!reservations/migrations/0003_center_archive.py
+!catalog/migrations/0009_center_archive.py
+!docs/archivado-centros.md

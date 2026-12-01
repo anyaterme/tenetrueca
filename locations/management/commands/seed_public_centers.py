@@ -35,6 +35,8 @@ class Command(BaseCommand):
                         break
             if center is None:
                 center = RecyclingCenter.objects.filter(name=item['name']).first()
+            if center and center.archived_at:
+                continue
             created = center is None
             if created:
                 center = RecyclingCenter(slug=item['slug'], name=item['name'])

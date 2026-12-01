@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
@@ -99,7 +100,31 @@ class User(AbstractUser):
     def __str__(self):
         return self.email
 
+    @center_transaction()
     def save(self, *args, **kwargs):
+        relevant = {'habitual_recycling_center', 'habitual_recycling_center_id', 'is_active', 'account_status'}
+        fields = kwargs.get('update_fields')
+        current = None
+        if self.pk and (fields is None or relevant.intersection(fields)):
+            current = type(self).objects.select_for_update().filter(pk=self.pk).values(
+                'habitual_recycling_center_id', 'is_active', 'account_status').first()
+        center_id = self.habitual_recycling_center_id
+        if current and fields and not {'habitual_recycling_center', 'habitual_recycling_center_id'}.intersection(fields):
+            center_id = current['habitual_recycling_center_id']
+        if center_id and (fields is None or relevant.intersection(fields)):
+            from locations.models import RecyclingCenter, reference_center
+            center = RecyclingCenter.objects.get(pk=center_id)
+            active = current['is_active'] if current and fields and 'is_active' not in fields else self.is_active
+            status = current['account_status'] if current and fields and 'account_status' not in fields else self.account_status
+            if center.archived_at and (not current or current['habitual_recycling_center_id'] != center.pk):
+                raise ValidationError('El punto limpio está archivado.')
+            if center.archived_at and active and status == self.AccountStatus.ACTIVE:
+                target = reference_center(center)
+                if not target.is_active or target.operational_status != target.OperationalStatus.OPEN:
+                    raise ValidationError('Selecciona un punto limpio operativo para activar la cuenta.')
+                self.habitual_recycling_center = target
+                if fields is not None:
+                    kwargs['update_fields'] = set(fields) | {'habitual_recycling_center'}
         self.email = self.__class__.objects.normalize_email(self.email).strip().lower()
         self.nif_nie = normalize_nif_nie(self.nif_nie)
         # Commit account eligibility and any resulting permission revocations together.
@@ -178,6 +203,9 @@ class UserCenterAccess(TimeStampedModel):
         super().clean()
         if not self.is_active or not self.user_id:
             return
+        from locations.models import RecyclingCenter
+        if RecyclingCenter.objects.filter(pk=self.center_id, archived_at__isnull=False).exists():
+            raise ValidationError('El punto limpio está archivado.')
         from core.roles import ROLE_STAFF_MANAGER
 
         if not self.user.groups.filter(name=ROLE_STAFF_MANAGER).exists():
@@ -193,6 +221,7 @@ class UserCenterAccess(TimeStampedModel):
                 'Una persona gestora no puede tener más de un punto limpio activo.'
             )
 
+    @center_transaction()
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)

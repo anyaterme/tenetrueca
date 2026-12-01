@@ -1,3 +1,4 @@
+from core.permissions import publication_operational_center
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -42,7 +43,7 @@ def _staff_publications(user):
         )
         .select_related(
             'submitter',
-            'submitter__habitual_recycling_center',
+            'submitter__habitual_recycling_center', 'routed_center',
             'category',
             'category__parent',
         )
@@ -95,7 +96,7 @@ def moderation_queue(request):
         if status:
             publications = publications.filter(status=status)
         if center:
-            publications = publications.filter(submitter__habitual_recycling_center=center)
+            publications = publications.alias(routing=publication_operational_center()).filter(routing=center.pk)
         if date_from:
             publications = publications.filter(submitted_at__date__gte=date_from)
         if date_to:

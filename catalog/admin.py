@@ -34,3 +34,11 @@ class ReusableObjectAdmin(admin.ModelAdmin):
     autocomplete_fields = ('owner', 'center', 'category_node', 'publication', 'validated_by')
     readonly_fields = ('receipt_destination',)
     filter_horizontal = ('tags',)
+
+    def has_change_permission(self, request, obj=None):
+        return not (obj and obj.center.archived_at) and super().has_change_permission(request, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.receipt_destination == 'recycling':
+            return (*self.readonly_fields, 'status', 'center')
+        return self.readonly_fields

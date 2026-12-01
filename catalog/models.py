@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
@@ -73,6 +74,7 @@ class Category(ActiveModel):
             ancestor = ancestor.parent
 
     @transaction.atomic
+    @center_transaction()
     def save(self, *args, **kwargs):
         if not self._state.adding:
             Category.objects.select_for_update().only('pk').get(pk=self.pk)
@@ -198,6 +200,7 @@ class ReusableObject(TimeStampedModel):
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pendiente de revisión'
         PENDING_VALIDATION = 'pending_validation', 'Pendiente de validación física'
+        TRANSFERRED = 'transferred', 'Transferencia finalizada'
         TRANSFER = 'transfer', 'Recibido para transferencia'
         AVAILABLE = 'available', 'Disponible'
         RESERVED = 'reserved', 'Reservado'
@@ -283,12 +286,16 @@ class ReusableObject(TimeStampedModel):
 
     def clean(self):
         super().clean()
-        if self.receipt_destination == Destination.RECYCLING and self.status != self.Status.TRANSFER:
+        if self.status == self.Status.TRANSFERRED and self.receipt_destination != Destination.RECYCLING:
+            raise ValidationError({'status': 'Solo un RAEE recibido puede finalizar la transferencia.'})
+        if self.receipt_destination == Destination.RECYCLING and self.status not in (self.Status.TRANSFER, self.Status.TRANSFERRED):
             raise ValidationError({'status': 'Una entrega para transferencia debe permanecer fuera del intercambio.'})
         if self.pk:
             previous = ReusableObject.objects.filter(pk=self.pk).values(
-                'receipt_destination', 'category_node_id', 'publication_id'
+                'receipt_destination', 'category_node_id', 'publication_id', 'status'
             ).first()
+            if previous and previous['status'] == self.Status.TRANSFERRED and self.status != self.Status.TRANSFERRED:
+                raise ValidationError({'status': 'La transferencia a planta ya está finalizada.'})
             if previous and previous['receipt_destination'] != self.receipt_destination:
                 raise ValidationError('El destino registrado en la recepción es definitivo.')
             if previous and (previous['category_node_id'], previous['publication_id']) != (self.category_node_id, self.publication_id):
@@ -308,7 +315,11 @@ class ReusableObject(TimeStampedModel):
                 {'publication': 'Solo una publicación aprobada puede incorporarse al inventario.'}
             )
 
+    @center_transaction()
     def save(self, *args, **kwargs):
+        from locations.models import RecyclingCenter
+        if RecyclingCenter.objects.filter(pk=self.center_id, archived_at__isnull=False).exists():
+            raise ValidationError('El punto limpio está archivado.')
         if self.publication_id and self.received_at is None:
             self.received_at = timezone.now()
         self.full_clean()

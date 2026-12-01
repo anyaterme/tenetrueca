@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 import hashlib
 import ipaddress
 import logging
@@ -79,7 +80,7 @@ class RegistrationService:
         now = timezone.now()
 
         try:
-            with transaction.atomic():
+            with center_transaction():
                 user = (
                     User.objects.select_for_update()
                     .filter(email__iexact=email)
@@ -94,7 +95,7 @@ class RegistrationService:
                     return RegistrationStartResult(email=email, email_sent=False)
 
                 try:
-                    with transaction.atomic():
+                    with center_transaction():
                         user = User(
                             email=email,
                             username=None,
@@ -126,7 +127,7 @@ class RegistrationService:
         normalized_email = cls.normalize_email(email)
         now = timezone.now()
         try:
-            with transaction.atomic():
+            with center_transaction():
                 user = (
                     User.objects.select_for_update()
                     .filter(email__iexact=normalized_email)
@@ -239,7 +240,7 @@ class RegistrationService:
     @classmethod
     def complete(cls, *, raw_token, password):
         now = timezone.now()
-        with transaction.atomic():
+        with center_transaction():
             try:
                 record = RegistrationVerificationToken.objects.select_for_update().get(
                     token_hash=cls.hash_token(raw_token)

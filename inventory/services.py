@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from uuid import uuid4
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -28,7 +29,7 @@ def _deposit_operation(*, inventory_item, operator, inspection):
             'status': Operation.Status.COMPLETED,
             'actor': operator,
             'reusable_object': inventory_item,
-            'center': inventory_item.center,
+            'center': inspection.center,
             'occurred_at': inspection.inspected_at,
             'notes': 'Objeto recibido y aceptado físicamente.',
             'metadata': {'inspection_id': inspection.pk, 'destination': inventory_item.receipt_destination},
@@ -37,7 +38,7 @@ def _deposit_operation(*, inventory_item, operator, inspection):
     return operation
 
 
-@transaction.atomic
+@center_transaction()
 def inspect_reception(
     *,
     publication_id,
@@ -69,6 +70,8 @@ def inspect_reception(
         publication = publications.get(pk=publication_id)
     except Publication.DoesNotExist as error:
         raise PermissionDenied from error
+    if publication.routed_center_id and center.pk != publication.routed_center_id:
+        raise PermissionDenied
     if publication.status != Publication.Status.APPROVED:
         raise ValidationError('Solo se pueden recibir publicaciones aprobadas.')
 
@@ -205,3 +208,23 @@ def inspect_reception(
         actor=operator,
     )
     return inventory_item, inspection, True
+
+
+@center_transaction()
+def finish_transfer(*, publication_id, operator):
+    from core.permissions import publication_operational_center
+    publication = Publication.objects.annotate(route=publication_operational_center()).get(pk=publication_id)
+    if not allowed_reception_centers(operator).filter(pk=publication.route).exists():
+        raise PermissionDenied
+    item = InventoryItem.objects.select_for_update().get(publication=publication)
+    if item.receipt_destination != Destination.RECYCLING or item.center_id != publication.route:
+        raise PermissionDenied
+    if item.status == item.Status.TRANSFERRED:
+        return
+    if item.status != item.Status.TRANSFER:
+        raise ValidationError('El artículo no está pendiente de transferencia.')
+    item.status = item.Status.TRANSFERRED
+    item.save(update_fields=['status', 'updated_at'])
+    AuditEvent.objects.create(actor=operator, action='inventory.transfer.completed', entity='Publication',
+                              entity_id=str(publication_id), source='backoffice',
+                              metadata={'center_id': item.center_id, 'inventory_item_id': item.pk})

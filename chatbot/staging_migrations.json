@@ -29,6 +29,7 @@
   "catalog/migrations/0006_rae_destination.py": "97a92c4da742125ab4b3a287c580d99f6f5bcdb1439444f964bae7f18800c5ae",
   "catalog/migrations/0007_seed_rae.py": "867aec3b9715dfa454b29c7282411ae7831de7800cb8f0c4be706d731919c90c",
   "catalog/migrations/0008_rename_rae_to_raee.py": "d916262f511e00d4240ae1c112e3a6d62ac2de46b6f59fd50b778a4b1963a8b6",
+  "catalog/migrations/0009_center_archive.py": "f5b5a5c5810e8b670174c889e8ef116f2acbc68ebf7f29c97994cd42dff08464",
   "catalog/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "chatbot/migrations/0001_initial.py": "b26b82735706646d66c41ac2db96ad23c038aec265b19a01d22f6d195419203e",
   "chatbot/migrations/0002_chatmessage_sources.py": "f07f48fdc2627b56e3b2ad0d849a17888fabfc7023a6baf5eb81b6a3fdaf3405",
@@ -51,6 +52,8 @@
   "locations/migrations/0001_initial.py": "ebdea0381fa986644367c8d09cb2ce30abc2a7f420776d287369c89093275f44",
   "locations/migrations/0002_recyclingcenter_show_on_public_map.py": "1a9aca12310555a44894c42689ed0cdeaa666d163fca8b4db1e5f709f363ca1c",
   "locations/migrations/0003_alter_recyclingcenter_slug.py": "fca2f4df2ea40b1b4462c84d5434becf903dd07e3c20272f479c93b8ede20488",
+  "locations/migrations/0004_center_archive.py": "56ba47c9f7e4bdb5c5136a985e4249ae8df6a35c5fe632067add9809ce29a6ba",
+  "locations/migrations/0005_archive_permission.py": "57ab5eaa3782a0d9458350d327435abaf9584f0bdd93b05fb8f407b39f7ed890",
   "locations/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "moderation/migrations/0001_initial.py": "95f8c3f168e8637d4a1f1dfe5393165a9cded2d888e957f995c978c96e897da6",
   "moderation/migrations/0002_moderationdecision_ai_evaluation_and_more.py": "af277f0e2372f19dcde8b4807303817a27f0a9712e52c130e127fdf45e7af096",
@@ -62,9 +65,11 @@
   "points/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "publications/migrations/0001_initial.py": "bada0f9d1cbaae4ef5d0eff12403ea998a42fb1230f91c17ece466b0a41a29fb",
   "publications/migrations/0002_publicationphoto_file_size_publicationphoto_height_and_more.py": "15bae7e9b40074ca5ec8f22e1edf8106f0f020f971d28ec1f14175a27db44698",
+  "publications/migrations/0003_center_archive.py": "9b717260b4e0702598043d6d946033430740cc43911c6038364806b8412ca49d",
   "publications/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "reports/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
   "reservations/migrations/0001_initial.py": "bdf80a40fe86b4e46d71bb1e95ec0c22d8efa5d1bbe50086847b5a26ecc46eb4",
   "reservations/migrations/0002_qr_and_pickup_fields.py": "10fbbc7301571a03ea308fb9b6d3e2f541959f8959e9f8c7763fc78839b728ce",
+  "reservations/migrations/0003_center_archive.py": "0e769928de0f9d5651de98b5fb478b0a2664ff54c22d0ae4d7bb7047dda08ecd",
   "reservations/migrations/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
 }

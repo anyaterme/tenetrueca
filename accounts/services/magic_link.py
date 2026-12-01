@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 import hashlib
 import ipaddress
 import secrets
@@ -66,7 +67,7 @@ class MagicLinkService:
             else Q(username__iexact=normalized_identifier)
         )
 
-        with transaction.atomic():
+        with center_transaction():
             users = list(
                 User.objects.select_for_update()
                 .filter(lookup, is_active=True, account_status=User.AccountStatus.ACTIVE)[:2]
@@ -127,7 +128,7 @@ class MagicLinkService:
         token_hash = cls.hash_token(raw_token)
         now = timezone.now()
 
-        with transaction.atomic():
+        with center_transaction():
             try:
                 record = (
                     MagicLoginToken.objects.select_for_update()

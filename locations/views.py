@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -8,7 +9,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from audit.models import AuditEvent
 from locations.forms import RecyclingCenterForm
 from locations.models import RecyclingCenter
-from locations.permissions import center_permission_required, user_can_manage_centers
+from locations.permissions import can_archive, center_permission_required, user_can_manage_centers
 from locations.services import maps_configuration
 
 
@@ -16,12 +17,12 @@ from locations.services import maps_configuration
 @center_permission_required('view')
 @require_GET
 def manage_list(request):
-    centers = RecyclingCenter.objects.all()
+    centers = RecyclingCenter.objects.filter(archived_at=None)
     query = request.GET.get('q', '').strip()
     if query:
-        centers = centers.filter(Q(name__icontains=query) | Q(address__icontains=query))
+        centers = centers.filter(Q(name__icontains=query) | Q(address__icontains=query) | Q(slug=query))
     return render(request, 'locations/manage_list.html', {
-        'centers': centers, 'query': query, 'staff_section': 'centers',
+        'can_archive': can_archive(request.user), 'centers': centers, 'query': query, 'staff_section': 'centers',
         'can_add_center': user_can_manage_centers(request.user, 'add'),
         'can_change_center': user_can_manage_centers(request.user, 'change'),
     })
@@ -62,5 +63,6 @@ def create(request):
 @login_required
 @center_permission_required('change')
 @require_http_methods(['GET', 'POST'])
+@center_transaction()
 def edit(request, pk):
-    return _save_form(request, get_object_or_404(RecyclingCenter, pk=pk))
+    return _save_form(request, get_object_or_404(RecyclingCenter, pk=pk, archived_at=None))

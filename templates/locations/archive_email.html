@@ -1,0 +1,15 @@
+{% load i18n %}{% get_current_language as lang %}<!doctype html>
+<html lang="{{ lang }}"><body style="margin:0;padding:24px;background:#edf5fb;color:#10264b;font-family:Arial,sans-serif">
+<div style="max-width:560px;margin:0 auto;padding:32px;background:white;border:1px solid #d7e0eb;border-radius:8px">
+<p style="color:#0075aa;font-weight:700">TRUEC@</p>
+<h1>{% translate "Cambio de punto limpio" %}</h1>
+<p>{% blocktranslate with origin=notice.archive.report.origin_name destination=notice.archive.report.destination_name %}El punto limpio {{ origin }} ha cerrado. El nuevo punto de referencia es {{ destination }}.{% endblocktranslate %}</p>
+{% if notice.details.habitual %}<p>{% translate "Hemos actualizado tu punto limpio habitual." %}</p>{% endif %}
+{% translate "Dirección pendiente de publicación" as address_pending %}{% translate "Horario pendiente de publicación" as schedule_pending %}
+<p>{% firstof notice.archive.report.destination_address address_pending %}<br>{% firstof notice.archive.report.destination_schedule schedule_pending %}</p>
+{% if notice.details.reservations %}<h2>{% translate "Artículos para recoger" %}</h2><ul>{% for title in notice.details.reservations %}<li>{{ title }}</li>{% endfor %}</ul>
+<p>{% blocktranslate with date=deadline|date:"DATETIME_FORMAT" %}Puedes recogerlos hasta el {{ date }} con tu mismo código QR.{% endblocktranslate %}</p>{% endif %}
+{% if notice.details.publications %}<h2>{% translate "Artículos en tramitación" %}</h2>
+<p>{% translate "Cuando corresponda la entrega, lleva estos artículos al nuevo punto limpio." %}</p>
+<ul>{% for title in notice.details.publications %}<li>{{ title }}</li>{% endfor %}</ul>{% endif %}
+</div></body></html>

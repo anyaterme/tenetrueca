@@ -84,12 +84,16 @@ class ReceptionInspection(models.Model):
 
     def clean(self):
         super().clean()
+        if self._state.adding and self.center_id:
+            from locations.models import RecyclingCenter
+            if RecyclingCenter.objects.filter(pk=self.center_id, archived_at__isnull=False).exists():
+                raise ValidationError({'center': 'El punto limpio está archivado.'})
         if self.decision == self.Decision.REJECT and not self.notes.strip():
             raise ValidationError({'notes': 'Indica el motivo del rechazo.'})
         if self.decision == self.Decision.ACCEPT and self.inventory_item_id:
             if self.inventory_item.publication_id != self.publication_id:
                 raise ValidationError({'inventory_item': 'El objeto no pertenece a esta publicación.'})
-            if self.inventory_item.center_id != self.center_id:
+            if self._state.adding and self.inventory_item.center_id != self.center_id:
                 raise ValidationError({'center': 'El centro no coincide con el objeto recibido.'})
 
     def save(self, *args, **kwargs):

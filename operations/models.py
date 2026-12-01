@@ -50,5 +50,17 @@ class Operation(TimeStampedModel):
             models.Index(fields=['center', 'occurred_at']),
         ]
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from locations.models import RecyclingCenter
+        if self.center_id and RecyclingCenter.objects.filter(pk=self.center_id, archived_at__isnull=False).exists():
+            raise ValidationError({'center': 'El punto limpio está archivado.'})
+
+    def save(self, *args, **kwargs):
+        from locations.locking import center_transaction
+        with center_transaction():
+            self.clean()
+            return super().save(*args, **kwargs)
+
     def __str__(self):
         return f'{self.reference} · {self.get_operation_type_display()}'

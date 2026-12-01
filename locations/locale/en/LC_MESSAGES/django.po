@@ -1,0 +1,310 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#, python-format
+msgid "Paso %(step)s de 3"
+msgstr "Step %(step)s of 3"
+
+#, python-format
+msgid "El punto limpio %(origin)s ha cerrado. El nuevo punto de referencia es %(destination)s."
+msgstr "%(origin)s has closed. Your new recycling center is %(destination)s."
+
+#, python-format
+msgid "Puedes recogerlos hasta el %(date)s con tu mismo código QR."
+msgstr "Collect your items by %(date)s using your existing QR code."
+
+msgid "Artículos trasladados"
+msgstr "Transferred items"
+
+msgid "Asignaciones en el momento del cierre"
+msgstr "Staff assignments at closure"
+
+msgid "Cambio de punto limpio en TRUEC@"
+msgstr "Your TRUEC@ recycling center has changed"
+
+msgid "Ciudadanos en el momento del cierre"
+msgstr "Residents at closure"
+
+msgid "El impacto ha cambiado. Revisa el resumen actualizado y vuelve a confirmar."
+msgstr "The records have changed. Review the updated summary and confirm again."
+
+msgid "El punto limpio ya está archivado."
+msgstr "This recycling center has already been archived."
+
+msgid "Indica el motivo y confirma el traslado físico y el archivado."
+msgstr "Enter a reason and confirm the physical transfer and closure."
+
+msgid "Inventario histórico"
+msgstr "Historical inventory"
+
+msgid "Operaciones RAEE"
+msgstr "Waste electrical equipment operations"
+
+msgid "Publicaciones trasladadas"
+msgstr "Transferred submissions"
+
+msgid "Punto limpio archivado. El traslado se ha completado."
+msgstr "Recycling center archived. The transfer is complete."
+
+msgid "Recepciones e inspecciones"
+msgstr "Receipts and inspections"
+
+msgid "Reservas finalizadas"
+msgstr "Closed reservations"
+
+msgid "Resuelve los conflictos de asignación o elige desactivar las asignaciones."
+msgstr "Resolve the staffing conflicts or choose to deactivate the assignments."
+
+msgid "Retiradas"
+msgstr "Collections"
+
+msgid "Revisa la reserva activa cuyo QR está invalidado."
+msgstr "Review the active reservation with an invalidated QR code."
+
+msgid "Selecciona otro punto limpio activo y operativo."
+msgstr "Choose a different recycling center that is active and open."
+
+msgid "Archivado desde"
+msgstr "Archived from"
+
+msgid "Archivado hasta"
+msgstr "Archived through"
+
+msgid "Artículos disponibles"
+msgstr "Available items"
+
+msgid "Artículos pendientes de validación"
+msgstr "Items awaiting validation"
+
+msgid "Artículos que permanecen en el histórico"
+msgstr "Items retained in the archive"
+
+msgid "Artículos reservados"
+msgstr "Reserved items"
+
+msgid "Asignaciones de operaciones"
+msgstr "Operator assignments"
+
+msgid "Asignaciones de supervisión"
+msgstr "Supervisor assignments"
+
+msgid "Ciudadanos activos"
+msgstr "Active residents"
+
+msgid "Ciudadanos inactivos o suspendidos"
+msgstr "Inactive or suspended residents"
+
+msgid "Confirmo el archivado definitivo y el traslado de los registros indicados."
+msgstr "I confirm permanent closure and transfer of the listed records."
+
+msgid "Destino"
+msgstr "Destination"
+
+msgid "He coordinado el traslado físico y los artículos estarán disponibles en el destino."
+msgstr "I have coordinated the physical transfer. The items will be available at the destination."
+
+msgid "Motivo del archivado"
+msgstr "Reason for closure"
+
+msgid "Nombre o dirección"
+msgstr "Name or address"
+
+msgid "Publicaciones en revisión o con cambios"
+msgstr "Submissions under review or awaiting changes"
+
+msgid "Publicaciones pendientes de recepción"
+msgstr "Submissions awaiting receipt"
+
+msgid "RAEE pendientes de recepción"
+msgstr "Waste electrical equipment awaiting receipt"
+
+msgid "RAEE recibidos pendientes de transferencia"
+msgstr "Waste electrical equipment awaiting transfer to the plant"
+
+msgid "Reservas vencidas pendientes de cierre"
+msgstr "Overdue reservations awaiting closure"
+
+msgid "Reservas vigentes"
+msgstr "Current reservations"
+
+msgid "Activo"
+msgstr "Active"
+
+msgid "Archivado"
+msgstr "Archived"
+
+msgid "Archivar y trasladar"
+msgstr "Archive and transfer"
+
+msgid "Artículos en tramitación"
+msgstr "Items being processed"
+
+msgid "Artículos para recoger"
+msgstr "Items to collect"
+
+msgid "Avisos pendientes"
+msgstr "Pending notifications"
+
+msgid "Cambio de punto limpio"
+msgstr "Change of recycling center"
+
+msgid "Cambios en el plazo de recogida"
+msgstr "Collection deadline changes"
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Completado"
+msgstr "Completed"
+
+msgid "Consultar ficha histórica"
+msgstr "View archived center"
+
+msgid "Continuar a la confirmación"
+msgstr "Continue to confirmation"
+
+msgid "Cuando corresponda la entrega, lleva estos artículos al nuevo punto limpio."
+msgstr "When your items are ready to be dropped off, take them to the new recycling center."
+
+msgid "Desactivar las asignaciones del origen"
+msgstr "Deactivate assignments at the original center"
+
+msgid "Destino operativo vigente"
+msgstr "Current reference center"
+
+msgid "El archivado es definitivo y no se puede deshacer desde el backoffice."
+msgstr "Closure is permanent and cannot be undone in the back office."
+
+msgid "El origen quedará en el histórico. Los artículos y las gestiones pendientes pasarán al punto limpio que elijas."
+msgstr "The original center will be archived. Its items and open cases will move to the center you select."
+
+msgid "Evento de auditoría"
+msgstr "Audit event"
+
+msgid "Fallos de envío"
+msgstr "Delivery failures"
+
+msgid "Ficha histórica"
+msgstr "Archived center"
+
+msgid "Filtrar"
+msgstr "Filter"
+
+msgid "Fuera de servicio"
+msgstr "Out of service"
+
+msgid "Gestores con otra asignación activa"
+msgstr "Managers with another active assignment"
+
+msgid "Hemos actualizado tu punto limpio habitual."
+msgstr "We have updated your usual recycling center."
+
+msgid "Histórico de puntos limpios"
+msgstr "Archived recycling centers"
+
+msgid "Histórico"
+msgstr "Archive"
+
+msgid "Identificadores en el momento del cierre"
+msgstr "Record IDs at closure"
+
+msgid "Inactivo"
+msgstr "Inactive"
+
+msgid "Informe del traslado"
+msgstr "Transfer report"
+
+msgid "Las reservas vigentes mantendrán su QR y dispondrán de siete días para la recogida en el destino."
+msgstr "Current reservations keep their QR codes. Residents will have seven days to collect their items at the new center."
+
+msgid "Los ciudadanos inactivos, las inspecciones y las operaciones finalizadas conservan su centro histórico. Los RAEE están incluidos en los recuentos de su fase."
+msgstr "Inactive residents, inspections and completed operations keep their historical center. Electrical equipment is included in the totals for each stage."
+
+msgid "No hay centros archivados que coincidan."
+msgstr "No archived centers match your filters."
+
+msgid "No hay otro punto limpio activo y operativo disponible para recibir el traslado."
+msgstr "There is no other active, open recycling center available to receive the transfer."
+
+msgid "Personal del centro"
+msgstr "Center staff"
+
+msgid "Punto limpio de destino"
+msgstr "Receiving recycling center"
+
+msgid "Puntos limpios"
+msgstr "Recycling centers"
+
+msgid "Referencia original"
+msgstr "Original reference center"
+
+msgid "Revisar impacto"
+msgstr "Review impact"
+
+msgid "Se desactivaron las asignaciones del origen."
+msgstr "Assignments at the original center were deactivated."
+
+msgid "Se desactivarán las asignaciones del origen."
+msgstr "Assignments at the original center will be deactivated."
+
+msgid "Se trasladaron las asignaciones vigentes."
+msgstr "Current assignments were transferred."
+
+msgid "Se trasladarán las asignaciones vigentes."
+msgstr "Current assignments will be transferred."
+
+msgid "Selecciona un punto limpio"
+msgstr "Select a recycling center"
+
+msgid "Sin registros."
+msgstr "No records."
+
+msgid "Trasladar las asignaciones vigentes conservando sus roles"
+msgstr "Transfer current assignments and keep their roles"
+
+msgid "Traslado físico confirmado"
+msgstr "Physical transfer confirmed"
+
+msgid "Ver centro de destino"
+msgstr "View destination center"
+
+msgid "Ver informe y auditoría"
+msgstr "View transfer report and audit"
+
+msgid "Apartados de la ficha"
+msgstr "Archived center sections"
+
+msgid "Transferencia finalizada"
+msgstr "Transfer complete"
+
+msgid "Confirmar entrega en planta"
+msgstr "Confirm delivery to the transfer plant"
+
+msgid "Operativo"
+msgstr "Open"
+
+msgid "Cierre temporal"
+msgstr "Temporarily closed"
+
+msgid "Cerrado"
+msgstr "Closed"
+
+msgid "Transferencias a planta"
+msgstr "Deliveries to the transfer plant"
+
+msgid "Centro de recepción"
+msgstr "Receiving center"
+
+msgid "Ubicación operativa"
+msgstr "Operational location"
+
+msgid "Dirección pendiente de publicación"
+msgstr "Address not yet published"
+
+msgid "Horario pendiente de publicación"
+msgstr "Opening hours not yet published"
+
+msgid "Publicaciones finalizadas"
+msgstr "Closed submissions"

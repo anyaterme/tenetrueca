@@ -1,0 +1,12 @@
+{% extends "locations/staff_base.html" %}{% load i18n %}
+{% block title %}{% translate "Informe del traslado" %} · TRUEC@{% endblock %}
+{% block staff_title %}{% translate "Informe del traslado" %} #{{ archive.pk }}{% endblock %}
+{% block staff_content %}<section class="staff-panel"><h2>{{ archive.origin }} → {{ archive.destination }}</h2>
+<p>{{ archive.occurred_at }} · {{ archive.actor.get_full_name }} · {% translate "Completado" %}</p><p>{{ archive.reason }}</p>
+<p>{% translate "Traslado físico confirmado" %} · {% if archive.move_staff %}{% translate "Se trasladaron las asignaciones vigentes." %}{% else %}{% translate "Se desactivaron las asignaciones del origen." %}{% endif %}</p>
+<p>{% translate "Evento de auditoría" %} #{{ archive.audit_id }}</p>
+<p>{% translate "Avisos pendientes" %} · {{ pending }} · {% translate "Fallos de envío" %} · {{ failed }}</p>
+{% include "locations/archive_counts.html" %}
+<h3>{% translate "Identificadores en el momento del cierre" %}</h3><dl class="review-data">{% for label, ids in identifiers %}<div><dt>{{ label }}</dt><dd>{{ ids|join:", "|default:"—" }}</dd></div>{% endfor %}</dl>
+<h3>{% translate "Cambios en el plazo de recogida" %}</h3><ul>{% for change in archive.report.deadlines %}<li>#{{ change.id }} · {{ change.before }} → {{ change.after }}</li>{% empty %}<li>{% translate "Sin registros." %}</li>{% endfor %}</ul>
+<a href="{% url 'locations:archive_detail' archive.origin_id %}">{% translate "Consultar ficha histórica" %}</a></section>{% endblock %}

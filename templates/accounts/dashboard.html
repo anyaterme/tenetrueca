@@ -91,7 +91,7 @@
             <a class="dashboard-recent dashboard-recent--reservation" href="{% url 'reservations:detail' latest_reservation.public_id %}">
               <span class="dashboard-recent__content">
                 <strong>{{ latest_reservation.inventory_item.title }}</strong>
-                <small>{{ latest_reservation.inventory_item.center.name }}</small>
+                <small>{{ latest_reservation.display_center.name|default:"Sin constancia" }}</small>
                 <span class="dashboard-reservation-status dashboard-reservation-status--{{ latest_reservation.status }}">{{ latest_reservation.get_status_display }}</span>
               </span>
             </a>

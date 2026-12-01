@@ -15,7 +15,7 @@
               <span class="profile-section__icon profile-section__icon--account" aria-hidden="true">▤</span>
               <div>
                 <h2><a href="{% url 'reservations:detail' reservation.public_id %}">{{ reservation.inventory_item.title }}</a></h2>
-                <p>{{ reservation.get_status_display }} · {{ reservation.inventory_item.center.name }}</p>
+                <p>{{ reservation.get_status_display }} · {{ reservation.display_center.name|default:"Sin constancia" }}</p>
               </div>
             </header>
             <dl class="profile-rows">

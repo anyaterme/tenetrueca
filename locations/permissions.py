@@ -17,3 +17,13 @@ def center_permission_required(action):
             return view(request, *args, **kwargs)
         return wrapped
     return decorator
+
+
+def can_archive(user):
+    from accounts.models import User
+    from core.roles import ROLE_STAFF_ADMIN
+    if not user.is_authenticated:
+        return False
+    return User.objects.filter(pk=user.pk, is_staff=True, is_active=True, account_status=User.AccountStatus.ACTIVE,
+                               groups__name=ROLE_STAFF_ADMIN, user_permissions__content_type__app_label='locations',
+                               user_permissions__codename='archive_recyclingcenter').exists()

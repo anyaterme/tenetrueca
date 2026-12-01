@@ -1,0 +1,17 @@
+{% extends "locations/staff_base.html" %}{% load i18n %}
+{% block title %}{{ archive.origin }} · {% translate "Histórico" %}{% endblock %}
+{% block staff_title %}{{ archive.origin }}{% endblock %}
+{% block staff_content %}{% include "locations/archive_tabs.html" with historical=True %}
+<section class="staff-panel"><h2>{% translate "Ficha histórica" %}</h2><p>{% translate "Archivado" %} · {{ archive.occurred_at }} · {{ archive.actor.get_full_name }}</p>
+<p>{{ archive.reason }}</p><p>{{ archive.origin.address }} · {{ archive.origin.schedule }}</p>
+<p>{{ archive.origin.phone }} {{ archive.origin.email }}</p>{{ archive.origin.public_information|linebreaks }}
+<dl class="review-data"><div><dt>{% translate "Referencia original" %}</dt><dd>{{ archive.destination }}</dd></div>
+<div><dt>{% translate "Destino operativo vigente" %}</dt><dd>{% if destination.is_active and destination.operational_status == 'open' %}{{ destination }}{% else %}{{ destination }} · {% translate "Fuera de servicio" %}{% endif %}</dd></div></dl>
+<a href="{% url 'locations:manage_list' %}?q={{ destination.slug|urlencode }}#centro-{{ destination.pk }}">{% translate "Ver centro de destino" %}</a> ·
+<a href="{% url 'locations:archive_report' archive.origin_id %}">{% translate "Ver informe y auditoría" %} #{{ archive.audit_id }}</a>
+{% include "locations/archive_counts.html" %}</section>
+<section class="staff-panel"><nav class="centers-archive-tabs" aria-label="{% translate 'Apartados de la ficha' %}">{% for key, label in tabs %}
+<a href="?section={{ key }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<h2>{{ title }}</h2><ul>{% for row in page_obj %}<li>#{{ row.pk }} · {{ row }}
+{% if section == 'moved' or section == 'retained' %} · {{ row.get_status_display }} · {{ row.center }}{% elif section == 'transfers' %} · {{ row.created_at }} · #{{ row.metadata.inventory_item_id }}{% elif section == 'inspections' %} · {{ row.inspected_at }}{% elif section == 'reservations' %} · {{ row.get_status_display }}{% elif section == 'raee' or section == 'pickups' %} · {{ row.occurred_at }}{% endif %}</li>{% empty %}<li>{% translate "Sin registros." %}</li>{% endfor %}</ul>
+{% include "components/staff_pagination.html" %}</section>{% endblock %}

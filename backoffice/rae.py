@@ -90,7 +90,7 @@ def _publications(request, centers):
                 | Q(Exists(past_transfer)) | Q(Exists(reviewed_transfer))
                 | Q(Exists(submissions.filter(submitted_destination=Destination.RECYCLING))))
     return rows.filter(sent, transfer).select_related(
-        'category', 'submitter__habitual_recycling_center', 'inventory_object__center',
+        'category', 'submitter__habitual_recycling_center', 'routed_center', 'inventory_object__center',
     ).annotate(
         receiving_center_name=Subquery(inspections.filter(decision='accepted').values('center__name')[:1]),
         reception_state=Coalesce(
@@ -168,6 +168,9 @@ def _history(publication):
     if not submissions and publication.submitted_at:
         entries.append((publication.submitted_at, 'Envío a revisión', unknown, unknown))
 
+    for event in events.filter(action='inventory.transfer.completed'):
+        center = RecyclingCenter.objects.filter(pk=event.metadata.get('center_id')).first()
+        entries.append((event.created_at, 'Transferencia finalizada', center or unknown, ''))
     moderation_centers = {}
     rejected_destinations = {}
     for event in events:

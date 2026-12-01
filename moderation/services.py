@@ -1,3 +1,4 @@
+from locations.locking import center_transaction
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -17,7 +18,7 @@ DECISION_STATUS = {
 }
 
 
-@transaction.atomic
+@center_transaction()
 def moderate_publication(*, publication_id, reviewer, decision, notes=''):
     if not user_can_moderate(reviewer):
         raise PermissionDenied
@@ -92,7 +93,7 @@ def moderate_publication(*, publication_id, reviewer, decision, notes=''):
         after={'status': resulting_status},
         metadata={
             'decision_id': moderation_decision.pk,
-            'center_id': publication.submitter.habitual_recycling_center_id,
+            'center_id': (publication.routed_center_id or publication.submitter.habitual_recycling_center_id),
             'reason_code': moderation_decision.reason_code,
             'notes': notes,
         },
