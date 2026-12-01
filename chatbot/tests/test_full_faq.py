@@ -249,11 +249,11 @@ class FullFAQTests(TestCase):
         self.assertEqual(len(reply.references), 2)
         provider.respond.assert_called_once()
 
-        question = '¿Existe un registro específico para un RAE?'
+        question = '¿Existe un registro específico para un RAEE?'
         part = self.admission('exclusions', 'ewaste', action='register')
         reply, _ = self.ask(question, self.answer(question, part))
         self.assertIn('fuera del catálogo de intercambio', reply.text)
-        self.assertIn('no describe un trámite', reply.text)
+        self.assertIn('no describe un trámite específico de registro para RAEE.', reply.text)
         self.assertIn('Registrar un artículo no da puntos', reply.text)
         FAQ.objects.filter(pk=self.faqs['points'].pk).update(is_published=False)
         reply, _ = self.ask(question, self.answer(question, part))

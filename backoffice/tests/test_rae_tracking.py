@@ -71,13 +71,20 @@ class RaeTrackingTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.context['paginator'].count, 5)
         html = response.content.decode()
-        self.assertLess(html.index('<span>Recepción</span>'), html.index('<span>RAE</span>'))
-        self.assertLess(html.index('<span>RAE</span>'), html.index('<span>Recogidas QR</span>'))
+        self.assertLess(html.index('<span>Recepción</span>'), html.index('<span>RAEE</span>'))
+        self.assertLess(html.index('<span>RAEE</span>'), html.index('<span>Recogidas QR</span>'))
         self.assertContains(response, f'href="{self.url}" class="is-active" aria-current="page"')
-        self.assertContains(response, 'aria-label="RAE"')
+        self.assertContains(response, 'aria-label="RAEE"')
         self.assertEqual(self.listing(self.operator, review='rejected', reception='not_due')[1], 1)
         self.assertEqual(self.listing(self.operator, review='approved', reception='pending')[1], 1)
         self.assertEqual(self.client.post(self.url).status_code, 405)
+
+    def test_previous_links_redirect_to_raee_and_keep_filters(self):
+        for suffix in ('?review=approved&page=2', '37/', '37/fotos/42/'):
+            with self.subTest(suffix=suffix):
+                self.assertRedirects(self.client.get('/backoffice/rae/' + suffix),
+                                     '/backoffice/raee/' + suffix, fetch_redirect_response=False)
+        self.assertEqual(self.url, '/backoffice/raee/')
 
     def test_history_dates_and_effective_state_after_retry(self):
         publication = self.publication(status='approved')
@@ -103,7 +110,7 @@ class RaeTrackingTests(TestCase):
         self.assertContains(response, 'Entrega aceptada', count=1)
         self.assertContains(response, 'Centro Norte')
         self.assertContains(response, 'Centro Sur')
-        self.assertContains(response, 'Transferencia RAE')
+        self.assertContains(response, 'Transferencia RAEE')
         self.assertNotContains(response, 'Registrar inspección')
 
     def test_current_centers_revoke_list_counts_files_and_operations(self):
@@ -158,7 +165,7 @@ class RaeTrackingTests(TestCase):
         self.assertEqual(self.listing(self.operator)[1], 0)
         self.assertEqual(self.listing(self.manager), ([publication], 1))
         response = self.client.get(reverse('backoffice:rae_detail', args=[publication.pk]))
-        self.assertContains(response, 'Transferencia RAE → Intercambio')
+        self.assertContains(response, 'Transferencia RAEE → Intercambio')
         self.assertContains(response, 'Cambios solicitados')
         self.assertContains(response, 'Centro Norte')
         original.refresh_from_db()

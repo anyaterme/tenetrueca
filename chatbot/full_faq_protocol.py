@@ -73,7 +73,7 @@ el mensaje original completo. Para varias solicitudes independientes, copia tram
 con sus condiciones. Nunca recompongas el texto. Para una lista general usa 'admission_overview' con su FAQ, exclusivamente
 si la persona pide las categorías en general. Distingue
 drop_off (entrega), list (ofrecer en el catálogo de intercambio) y register (consulta
-sobre registrar por separado un aparato para su entrega como RAE).
+sobre registrar por separado un aparato para su entrega como RAEE).
 Decide primero qué permite, excluye o condiciona la FAQ. En item copia el grupo nominal
 concreto del usuario, con su artículo, del tramo request o de un turno de usuario del contexto
 que identifica el mismo objeto. Si solo hay una categoría genérica o tendrías que traducir
@@ -105,9 +105,9 @@ el aparato y sus medidas, da la conclusión con las condiciones de la FAQ, missi
 Una pregunta sobre si un residuo eléctrico puede generar puntos también es de admisión:
 usa ewaste si preguntan por residuos en general. La regla de puntos presupone que el artículo
 es admisible y el personal acepta la entrega física. Registrar un artículo no es darse de alta
-como usuario ni ofrecerlo en el catálogo. No extiendas la excepción a toda la categoría RAE.
+como usuario ni ofrecerlo en el catálogo. No extiendas la excepción a toda la categoría RAEE.
 No anuncies trámites ni destinos sin FAQ publicada. Usa register con ewaste o small_appliance
-para explicar el alcance de la información pública si preguntan por el trámite de RAE.
+para explicar el alcance de la información pública si preguntan por el trámite de RAEE.
 La decisión de admisión ya explica el catálogo, la excepción y, cuando corresponde, los puntos.
 No añadas variantes genéricas que vuelvan a explicarlos. Para otros artículos o intenciones del turno, devuelve solicitudes separadas en su orden. Estas pautas rigen en ES y EN.
 

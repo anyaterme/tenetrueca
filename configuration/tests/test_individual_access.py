@@ -41,6 +41,69 @@ class IndividualAccessTests(TestCase):
     def assign(self, user):
         user.user_permissions.add(self.general, self.email)
 
+    def test_superuser_manages_email_access_from_team_in_an_open_session(self):
+        self.client.force_login(self.technical)
+        detail = reverse('backoffice:team_detail', args=[self.member.pk])
+        action = reverse('backoffice:team_email_access', args=[self.member.pk])
+        field = 'email_configuration_access'
+        other = Permission.objects.get(content_type__app_label='accounts', codename='view_user')
+        self.member.user_permissions.add(other)
+        browser = Client()
+        browser.force_login(self.member)
+        email_page = reverse('configuration:email')
+        page = self.client.get(detail)
+        self.assertContains(page, action)
+        self.assertFalse(page.context['email_access_form'][field].value())
+        self.assertEqual(browser.get(email_page).status_code, 403)
+
+        for _ in range(2):
+            self.assertRedirects(self.client.post(action, {field: 'on'}), detail)
+        self.assertTrue(self.client.get(detail).context['email_access_form'][field].value())
+        self.assertEqual(browser.get(email_page).status_code, 200)
+        for _ in range(2):
+            self.assertRedirects(self.client.post(action, {}), detail)
+        self.assertFalse(self.client.get(detail).context['email_access_form'][field].value())
+        self.assertEqual(browser.get(email_page).status_code, 403)
+        self.assertCountEqual(self.member.user_permissions.all(), [self.general, other])
+        events = AuditEvent.objects.filter(actor=self.technical, entity_id=str(self.member.pk), source='manual')
+        self.assertCountEqual(events.values_list('action', 'metadata__permission'), [
+            ('configuration.permission.granted', 'configuration.' + ACCESS_CONFIGURATION),
+            ('configuration.permission.granted', 'configuration.' + MANAGE_EMAIL),
+            ('configuration.permission.revoked', 'configuration.' + MANAGE_EMAIL),
+        ])
+
+    def test_ordinary_team_administrator_cannot_grant_or_revoke_email_access(self):
+        self.client.force_login(self.operator)
+        detail = reverse('backoffice:team_detail', args=[self.member.pk])
+        action = reverse('backoffice:team_email_access', args=[self.member.pk])
+        page = self.client.get(detail)
+        self.assertNotContains(page, 'name="email_configuration_access"')
+        self.assertNotContains(page, action)
+        self.assertEqual(self.client.post(action, {'email_configuration_access': 'on'}).status_code, 403)
+        self.assertFalse(self.member.user_permissions.exists())
+        self.assign(self.member)
+        self.assertEqual(self.client.post(action, {}).status_code, 403)
+        self.assertCountEqual(self.member.user_permissions.all(), [self.general, self.email])
+
+    def test_team_email_access_requires_an_eligible_target_and_csrf_protected_post(self):
+        self.client.force_login(self.technical)
+        action = reverse('backoffice:team_email_access', args=[self.member.pk])
+        self.assertEqual(self.client.get(action).status_code, 405)
+        browser = Client(enforce_csrf_checks=True)
+        browser.force_login(self.technical)
+        self.assertEqual(browser.post(action, {'email_configuration_access': 'on'}).status_code, 403)
+        self.assertFalse(self.member.user_permissions.exists())
+        self.member.groups.set([self.management])
+        self.operator.is_active = False
+        self.operator.save(update_fields=['is_active'])
+        for target in (self.member, self.operator, self.technical):
+            with self.subTest(target=target.pk):
+                detail = reverse('backoffice:team_detail', args=[target.pk])
+                action = reverse('backoffice:team_email_access', args=[target.pk])
+                self.assertNotContains(self.client.get(detail), 'name="email_configuration_access"')
+                self.assertEqual(self.client.post(action, {'email_configuration_access': 'on'}).status_code, 403)
+                self.assertFalse(target.user_permissions.exists())
+
     def test_matrix_routes_menu_and_denied_operations(self):
         cases = [
             # role, superuser, active, staff, direct general, direct email, inherited, allowed

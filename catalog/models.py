@@ -10,7 +10,7 @@ from core.models import ActiveModel, TimeStampedModel
 
 class Destination(models.TextChoices):
     EXCHANGE = 'exchange', 'Intercambio'
-    RECYCLING = 'recycling', 'Transferencia RAE'
+    RECYCLING = 'recycling', 'Transferencia RAEE'
 
 
 class Category(ActiveModel):

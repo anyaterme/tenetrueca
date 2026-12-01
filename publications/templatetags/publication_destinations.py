@@ -20,7 +20,7 @@ def transfer_notice(context, form=None):
         )
     language = 'en' if (language or '').lower().startswith('en') else 'es'
     with translation.override(language):
-        text = gettext('Este producto es un RAE y no se añadirá al catálogo de intercambio de TRUEC@. '
+        text = gettext('Este producto es un RAEE y no se añadirá al catálogo de intercambio de TRUEC@. '
                        'Sin embargo, recibirás los puntos correspondientes cuando el personal del Punto Limpio confirme su entrega.')
     if form is None:
         return {'text': text, 'language': language}

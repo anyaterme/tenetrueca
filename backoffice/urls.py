@@ -8,9 +8,12 @@ app_name = 'backoffice'
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
-    path('rae/', rae.rae_list, name='rae_list'),
-    path('rae/<int:pk>/', rae.rae_detail, name='rae_detail'),
-    path('rae/<int:pk>/fotos/<int:photo_id>/', rae.rae_photo, name='rae_photo'),
+    path('raee/', rae.rae_list, name='rae_list'),
+    path('raee/<int:pk>/', rae.rae_detail, name='rae_detail'),
+    path('raee/<int:pk>/fotos/<int:photo_id>/', rae.rae_photo, name='rae_photo'),
+    path('rae/', RedirectView.as_view(pattern_name='backoffice:rae_list', query_string=True)),
+    path('rae/<int:pk>/', RedirectView.as_view(pattern_name='backoffice:rae_detail', query_string=True)),
+    path('rae/<int:pk>/fotos/<int:photo_id>/', RedirectView.as_view(pattern_name='backoffice:rae_photo', query_string=True)),
     path('ambito-centros/', views.update_center_filter, name='update_center_filter'),
     path('sin-asignacion/', views.no_assignment, name='no_assignment'),
     path('recogidas/', views.pickup_queue, name='pickup_queue'),
@@ -23,6 +26,7 @@ urlpatterns = [
         name='team_grant_existing',
     ),
     path('equipo/<int:pk>/', views.team_detail, name='team_detail'),
+    path('equipo/<int:pk>/acceso-correo/', views.team_email_access, name='team_email_access'),
     path(
         'equipo/<int:pk>/desactivar/',
         views.team_deactivate,

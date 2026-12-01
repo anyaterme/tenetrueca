@@ -48,7 +48,7 @@ class RaeDeliveryTests(RaeDeliveryFixture, TestCase):
     def test_accepted_points_private_history_and_guards_even_if_status_is_overwritten(self):
         url = reverse('inventory:reception_detail', args=[self.publication.pk])
         self.client.force_login(self.operator)
-        self.assertContains(self.client.get(url), 'Depositar en el contenedor de RAE')
+        self.assertContains(self.client.get(url), 'Depositar en el contenedor de RAEE')
         payload = dict(center=self.center.pk, condition='good', decision='accepted', previous_inspection=0)
         self.client.post(url, payload)
         receipt = self.client.post(url, payload, follow=True)
@@ -99,7 +99,7 @@ class RaeDeliveryTests(RaeDeliveryFixture, TestCase):
         self.client.force_login(self.owner)
         response = self.client.get(reverse('publications:detail', args=[self.publication.pk]))
         self.assertContains(response, 'No se han abonado puntos.')
-        self.assertNotContains(response, 'Puedes entregar el RAE')
+        self.assertNotContains(response, 'Puedes entregar el RAEE')
         event = AuditEvent.objects.get(action='inventory.reception.rejected')
         self.assertEqual(event.metadata['destination'], 'recycling')
         self.inspect(previous_inspection=self.publication.reception_inspections.get().pk)
@@ -125,7 +125,7 @@ class RaeDeliveryTests(RaeDeliveryFixture, TestCase):
             proposal.category = self.category
             proposal.save()
             self.client.force_login(reviewer)
-            self.assertContains(self.client.get(reverse('moderation:detail', args=[proposal.pk])), 'Transferencia RAE')
+            self.assertContains(self.client.get(reverse('moderation:detail', args=[proposal.pk])), 'Transferencia RAEE')
             moderate_publication(publication_id=proposal.pk, reviewer=reviewer, decision=decision, notes='Revisión manual')
             proposal.refresh_from_db()
             self.assertEqual(proposal.status, final_status)

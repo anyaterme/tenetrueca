@@ -11,3 +11,12 @@ msgstr "Email"
 
 msgid "Configuración requiere una cuenta activa del equipo con perfil Administración."
 msgstr "Configuration requires an active staff account with the Administration role."
+
+msgid "Acceso a la configuración del correo"
+msgstr "Access to email configuration"
+
+msgid "Guardar acceso al correo"
+msgstr "Save email access"
+
+msgid "Acceso a la configuración del correo guardado."
+msgstr "Email configuration access saved."

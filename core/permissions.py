@@ -105,7 +105,7 @@ def scope_publications(user, queryset):
         if scope.center is None:
             return queryset.none()
         return queryset.filter(operational_center_id=scope.center.pk)
-    # An earlier RAE submission must never restrict an ordinary exchange workflow.
+    # An earlier RAEE submission must never restrict an ordinary exchange workflow.
     return queryset.filter(
         ~current_transfer() | Q(operational_center_id__in=allowed_reception_centers(user))
     )

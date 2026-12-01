@@ -1027,7 +1027,7 @@
   border: 0;
 }
 
-.moderation-decision-options {
+div.moderation-decision-options {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -1035,22 +1035,48 @@
 }
 
 .moderation-decision-options label {
+  --decision-color: var(--bo-primary-dark);
+  --decision-background: var(--bo-primary-subtle);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 13px;
-  border: 1px solid var(--bo-border);
+  border: 1px solid var(--decision-color);
   border-radius: 6px;
+  background: var(--decision-background);
+  color: var(--decision-color);
+  font-weight: 600;
   cursor: pointer;
 }
 
+.moderation-decision-options label:has(input[value="request_changes"]) {
+  --decision-color: #9c4504;
+  --decision-background: #ffe4c8;
+}
+
+.moderation-decision-options label:has(input[value="approve"]) {
+  --decision-color: var(--bo-success);
+  --decision-background: #d9f5e6;
+}
+
+.moderation-decision-options label:has(input[value="reject"]) {
+  --decision-color: var(--bo-danger);
+  --decision-background: #ffdfdc;
+}
+
 .moderation-decision-options input {
-  accent-color: var(--bo-primary);
+  margin: 0;
+  accent-color: var(--decision-color);
 }
 
 .moderation-decision-options label:has(input:checked) {
-  border-color: var(--bo-primary);
-  background: var(--bo-primary-subtle);
+  background: var(--decision-color);
+  color: #fff;
+}
+
+.moderation-decision-options label:has(input:focus-visible) {
+  outline: 3px solid var(--decision-color);
+  outline-offset: 2px;
 }
 
 .staff-form__errors {

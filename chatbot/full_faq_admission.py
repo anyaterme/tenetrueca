@@ -173,7 +173,7 @@ def render_admission(part, request, fragments, language, prior_users=()):
                 'Los residuos eléctricos quedan fuera del catálogo de intercambio.')
         if action == 'register':
             text += (' The admission FAQ does not describe a separate registration process for electrical waste.'
-                     if english else ' La FAQ de admisión no describe un trámite específico de registro para RAE.')
+                     if english else ' La FAQ de admisión no describe un trámite específico de registro para RAEE.')
         text += (' The published exception allows staff to accept small appliances up to 50 × 50 × 50 cm at drop-off.'
                  if english else ' La excepción publicada permite al personal aceptar pequeños electrodomésticos '
                  'de hasta 50 × 50 × 50 cm en la entrega física.')

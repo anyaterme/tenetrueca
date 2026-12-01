@@ -1,5 +1,6 @@
 from django import forms
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from accounts.forms import AccessibleFieldsMixin
 from backoffice.models import StaffInvitation
@@ -177,3 +178,9 @@ class StaffMemberForm(AccessibleFieldsMixin, forms.Form):
         self.user.last_name = self.cleaned_data['last_name'].strip()
         self.user.save(update_fields=['first_name', 'last_name'])
         return self.user
+
+
+class StaffEmailAccessForm(forms.Form):
+    email_configuration_access = forms.BooleanField(
+        label=_('Acceso a la configuración del correo'), required=False,
+    )

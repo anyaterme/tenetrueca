@@ -11,8 +11,8 @@ from publications.models import Publication
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class SeedDemoTests(TestCase):
     def test_seed_creates_requested_dataset_and_is_idempotent(self):
-        # Production seeds RAE via a migration. syncdb-based test settings skip data migrations.
-        rae, _ = Category.objects.get_or_create(slug='rae', defaults={'name': 'RAE', 'destination': 'recycling'})
+        # Production seeds RAEE via a migration. syncdb-based test settings skip data migrations.
+        raee, _ = Category.objects.get_or_create(slug='raee', defaults={'name': 'RAEE', 'destination': 'recycling'})
         call_command('seed_demo', verbosity=0)
         call_command('seed_demo', verbosity=0)
 
@@ -48,9 +48,9 @@ class SeedDemoTests(TestCase):
                 'Otros',
             ],
         }
-        rae.refresh_from_db()
-        self.assertEqual((rae.destination, rae.is_active), ('recycling', True))
-        self.assertEqual(Category.objects.filter(name__iexact='RAE').count(), 1)
+        raee.refresh_from_db()
+        self.assertEqual((raee.destination, raee.is_active), ('recycling', True))
+        self.assertEqual(Category.objects.filter(name__iexact='RAEE').count(), 1)
         active_roots = Category.objects.filter(parent__isnull=True, is_active=True, destination='exchange')
         self.assertEqual(list(active_roots.values_list('name', flat=True)), list(expected_categories))
         self.assertEqual(Category.objects.filter(parent__isnull=False, is_active=True).count(), 17)

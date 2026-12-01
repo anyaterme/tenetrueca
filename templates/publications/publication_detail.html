@@ -19,7 +19,7 @@
       {% elif publication.status == 'changes_requested' %}Revisa las indicaciones, edita la publicación y envíala de nuevo.
       {% elif publication.inventory_object.receipt_destination == 'recycling' %}Entrega aceptada para transferencia. Ya se han abonado los 100 puntos.
       {% elif rejected_delivery %}El operario ha rechazado la entrega física. No se han abonado puntos.
-      {% elif publication.status == 'approved' and publication.category.destination == 'recycling' %}Propuesta aprobada. Puedes entregar el RAE en el Punto Limpio.
+      {% elif publication.status == 'approved' and publication.category.destination == 'recycling' %}Propuesta aprobada. Puedes entregar el RAEE en el Punto Limpio.
       {% elif publication.status == 'approved' %}La propuesta está aprobada. La disponibilidad pública requiere todavía recepción y validación física.
       {% elif publication.status == 'rejected' %}La propuesta no ha superado la revisión.
       {% else %}Esta publicación ha sido retirada y ya no continúa en el proceso.{% endif %}

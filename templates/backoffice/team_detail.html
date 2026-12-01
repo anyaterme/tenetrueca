@@ -1,4 +1,5 @@
 {% extends "layouts/backoffice.html" %}
+{% load i18n %}
 
 {% block title %}{{ member.get_full_name|default:member.email }} · Equipo · TRUEC@{% endblock %}
 {% block staff_breadcrumb %}Equipo / {{ member.get_full_name|default:member.email }}{% endblock %}
@@ -35,6 +36,17 @@
 
       <section class="staff-panel team-access-actions">
         <h2>Acceso</h2>
+        {% if user.is_superuser %}
+          {% if email_access_form %}
+            <form class="staff-form" method="post" action="{% url 'backoffice:team_email_access' member.pk %}">
+              {% csrf_token %}
+              {% include "components/form_field.html" with field=email_access_form.email_configuration_access %}
+              <button class="button button--secondary" type="submit">{% translate "Guardar acceso al correo" %}</button>
+            </form>
+          {% else %}
+            <p class="staff-muted">{% translate "Configuración requiere una cuenta activa del equipo con perfil Administración." %}</p>
+          {% endif %}
+        {% endif %}
         {% if member.pk == user.pk %}<p class="staff-muted">Tu propio acceso administrativo está protegido.</p>{% else %}{% if member.is_active %}<form method="post" action="{% url 'backoffice:team_deactivate' member.pk %}" data-confirm-title="Desactivar acceso" data-confirm-text="Se cerrarán las sesiones activas de esta persona del equipo.">{% csrf_token %}<button class="button button--secondary button--block" type="submit">Desactivar acceso</button></form>{% else %}<form method="post" action="{% url 'backoffice:team_reactivate' member.pk %}">{% csrf_token %}<button class="button button--secondary button--block" type="submit">Reactivar acceso</button></form>{% endif %}{% if not member.is_superuser %}<form method="post" action="{% url 'backoffice:team_remove' member.pk %}" data-confirm-title="Retirar acceso staff" data-confirm-text="La cuenta se conservará, pero perderá el acceso al backoffice.">{% csrf_token %}<button class="button team-danger-button button--block" type="submit">Retirar acceso staff</button></form>{% endif %}{% endif %}
       </section>
     </aside>

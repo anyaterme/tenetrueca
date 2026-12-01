@@ -5,7 +5,7 @@
 {% block extra_css %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-  <link rel="stylesheet" href="{% static 'css/backoffice.css' %}?v=20261020-moderation-proposal">
+  <link rel="stylesheet" href="{% static 'css/backoffice.css' %}?v=20261130-moderation-colors">
 {% endblock %}
 
 {% block body %}
@@ -28,7 +28,7 @@
             <a href="{% url 'inventory:reception_queue' %}"{% if staff_section == 'reception' %} class="is-active" aria-current="page"{% endif %}>{% include "components/backoffice_icon.html" with name="package" %}<span>Recepción</span></a>
           {% endif %}
           {% if can_receive_objects or is_backoffice_administrator %}
-            <a href="{% url 'backoffice:rae_list' %}"{% if staff_section == 'rae' %} class="is-active" aria-current="page"{% endif %} aria-label="RAE" title="RAE">{% include "components/backoffice_icon.html" with name="bolt" %}<span>RAE</span></a>
+            <a href="{% url 'backoffice:rae_list' %}"{% if staff_section == 'rae' %} class="is-active" aria-current="page"{% endif %} aria-label="RAEE" title="RAEE">{% include "components/backoffice_icon.html" with name="bolt" %}<span>RAEE</span></a>
           {% endif %}
           {% if can_receive_objects %}
             <a href="{% url 'backoffice:pickup_queue' %}"{% if staff_section == 'pickup' %} class="is-active" aria-current="page"{% endif %}>{% include "components/backoffice_icon.html" with name="qr" %}<span>Recogidas QR</span></a>

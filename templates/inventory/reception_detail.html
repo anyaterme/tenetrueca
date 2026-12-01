@@ -29,7 +29,7 @@
     <aside class="review-sidebar">
       <section class="staff-panel" aria-labelledby="inspection-title">
         <h2 id="inspection-title">Inspección física</h2>
-        {% if publication.category.destination == 'recycling' %}<p class="staff-guidance">Depositar en el contenedor de RAE para su traslado a la planta de transferencia.</p>{% endif %}
+        {% if publication.category.destination == 'recycling' %}<p class="staff-guidance">Depositar en el contenedor de RAEE para su traslado a la planta de transferencia.</p>{% endif %}
         {% if accepted_item %}
           <div class="staff-success"><strong>Objeto aceptado</strong>
             <p>Referencia {{ accepted_item.reference }} · {% if accepted_item.receipt_destination == 'recycling' and accepted_inspection %}{{ accepted_inspection.center.name }}{% else %}{{ accepted_item.center.name }}{% endif %}</p>

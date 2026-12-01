@@ -1,8 +1,8 @@
 {% extends "layouts/backoffice.html" %}
 
-{% block title %}Seguimiento RAE · TRUEC@{% endblock %}
-{% block staff_breadcrumb %}RAE{% endblock %}
-{% block staff_title %}Seguimiento RAE{% endblock %}
+{% block title %}Seguimiento RAEE · TRUEC@{% endblock %}
+{% block staff_breadcrumb %}RAEE{% endblock %}
+{% block staff_title %}Seguimiento RAEE{% endblock %}
 {% block staff_subtitle %}<p>Consulta los artículos enviados para transferencia y el historial de sus entregas.</p>{% endblock %}
 
 {% block staff_content %}
@@ -15,7 +15,7 @@
   </form>
   <div class="staff-results-heading"><h2>{{ paginator.count }} artículo{{ paginator.count|pluralize }}</h2></div>
   {% if page_obj.object_list %}
-    <div class="staff-panel backoffice-table-wrap" role="region" aria-label="Listado RAE" tabindex="0">
+    <div class="staff-panel backoffice-table-wrap" role="region" aria-label="Listado RAEE" tabindex="0">
       <table class="backoffice-table">
         <thead><tr><th scope="col">Artículo</th><th scope="col">Centro operativo</th><th scope="col">Revisión</th><th scope="col">Recepción</th><th scope="col">Último envío</th></tr></thead>
         <tbody>
@@ -32,5 +32,5 @@
       </table>
     </div>
     {% include "components/staff_pagination.html" %}
-  {% else %}<div class="staff-empty" role="status"><h2>No hay artículos RAE con estos filtros</h2></div>{% endif %}
+  {% else %}<div class="staff-empty" role="status"><h2>No hay artículos RAEE con estos filtros</h2></div>{% endif %}
 {% endblock %}

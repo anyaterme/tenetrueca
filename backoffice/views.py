@@ -12,12 +12,13 @@ from django.urls import reverse
 from django.http import HttpResponseBadRequest
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from accounts.models import UserCenterAccess
 from audit.models import AuditEvent
-from backoffice.forms import StaffInviteForm, StaffMemberForm
+from backoffice.forms import StaffEmailAccessForm, StaffInviteForm, StaffMemberForm
 from backoffice.center_filter import (
     clear_admin_center_filter,
     filter_audit_events_by_admin_centers,
@@ -26,7 +27,10 @@ from backoffice.center_filter import (
     filter_reservations_by_admin_centers,
     set_admin_center_filter,
 )
-from configuration.permissions import configuration_permissions
+from configuration.permissions import (
+    ACCESS_CONFIGURATION, MANAGE_EMAIL, can_use_configuration_feature, configuration_permissions,
+    direct_configuration_grants, eligible_for_configuration,
+)
 from backoffice.models import StaffAuditEvent, StaffInvitation
 from backoffice.permissions import staff_management_required
 from backoffice.services import (
@@ -791,6 +795,12 @@ def team_detail(request, pk):
             messages.success(request, 'Los datos de la persona del equipo se han actualizado.')
             return redirect('backoffice:team_detail', pk=member.pk)
 
+    email_access_form = None
+    if request.user.is_superuser and eligible_for_configuration(member):
+        grants = direct_configuration_grants(member)
+        email_access_form = StaffEmailAccessForm(initial={
+            'email_configuration_access': can_use_configuration_feature(grants, MANAGE_EMAIL),
+        })
     activity = member.staff_audit_events.select_related('actor')[:20]
     staff_since = (
         member.staff_audit_events.order_by('created_at')
@@ -805,6 +815,7 @@ def team_detail(request, pk):
             'staff_section': 'team',
             'member': member,
             'form': form,
+            'email_access_form': email_access_form,
             'activity': activity,
             'staff_since': staff_since,
             'current_role_label': staff_role_label(member),
@@ -816,6 +827,29 @@ def team_detail(request, pk):
             ).first(),
         },
     )
+
+
+@login_required
+@staff_management_required
+@require_POST
+def team_email_access(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    form = StaffEmailAccessForm(request.POST)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+    with transaction.atomic():
+        member = get_object_or_404(get_user_model().objects.select_for_update(), pk=pk, is_staff=True)
+        if not eligible_for_configuration(member):
+            raise PermissionDenied
+        permissions = configuration_permissions().filter(content_type__model='emailconfiguration')
+        email = permissions.get(codename=MANAGE_EMAIL)
+        if form.cleaned_data['email_configuration_access']:
+            member.user_permissions.add(permissions.get(codename=ACCESS_CONFIGURATION), email)
+        else:
+            member.user_permissions.remove(email)
+    messages.success(request, _('Acceso a la configuración del correo guardado.'))
+    return redirect('backoffice:team_detail', pk=member.pk)
 
 
 def _member_state_change(request, pk, action):
