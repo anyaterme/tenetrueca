@@ -3,6 +3,8 @@ from django.db import connection
 from django.db.models import Case, Q, Value, When
 from django.urls import reverse
 
+from configuration.point_content import editorial_text, mentions_amount
+from configuration.point_rules import public_amounts
 from faq.models import FAQ
 
 from ..normalization import lexical_score, terms_for
@@ -80,18 +82,24 @@ def retrieve(query, now, *, question='', preferred_title=''):
         winners.append((score, row))
         winners.sort(key=lambda item: (-item[0], item[1]['position'], item[1]['id']))
         del winners[CANDIDATE_LIMIT:]
+    amounts = public_amounts() if any(mentions_amount(r['question'], r['answer']) for _, r in winners) else None
     found = []
     for score, row in winners:
-        found.extend(fragments_for_row(row, now=now, score=score, method=method))
+        found.extend(fragments_for_row(row, now=now, score=score, method=method, amounts=amounts))
     return found
 
 
-def fragments_for_row(row, *, now, score=1, method='public_revalidation'):
+def fragments_for_row(row, *, now, score=1, method='public_revalidation', amounts=None):
     """Same complete units for retrieval and batched historical provenance checks."""
     # Publication authorizes the entire answer. Never discard a paragraph, amount,
     # deadline, condition or exception to rescue another part of an official FAQ.
+    answer = row['answer']
+    if mentions_amount(row['question'], answer):
+        answer = editorial_text(row['question'], answer, amounts or public_amounts())
+        if answer is None:
+            return []
     return [fragment(
-        'faq', row['id'], row['question'], row['answer'],
+        'faq', row['id'], row['question'], answer,
         url=f"{reverse('faq:public_list')}#faq-question-{row['id']}",
         updated_at=row['updated_at'], now=now, relevance=score, method=method,
     )]

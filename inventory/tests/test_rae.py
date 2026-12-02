@@ -89,6 +89,23 @@ class RaeDeliveryTests(RaeDeliveryFixture, TestCase):
         self.assertFalse(Reservation.objects.exists())
         self.assertEqual(self.client.get(url).status_code, 403)
 
+    def test_delivery_rule_applies_to_both_destinations_and_replays(self):
+        from configuration.point_rules import DELIVERY, change_amount, current_version
+        from configuration.tests.test_point_rules import editor
+        actor = editor()
+        old = current_version(DELIVERY)
+        self.inspect()
+        new = change_amount(DELIVERY, expected_version=old.version, value=135,
+                            reason='Cambio de entrega', actor=actor)
+        self.inspect()
+        self.assertEqual(list(self.owner.point_movements.values_list('amount', 'rule_version_id')), [(100, old.pk)])
+        regular = Category.objects.create(name='Otra categoría', slug='otra-categoria')
+        self.publication = Publication.objects.create(submitter=self.owner, title='Mesa de madera',
+            description='Una mesa', category=regular, status='approved', approved_at=timezone.now())
+        self.inspect(internal_location='A1')
+        self.assertEqual(self.owner.point_movements.get(rule_version=new).amount, 135)
+        self.assertEqual(points_balance(self.owner), 235)
+
     def test_rejection_replay_and_later_delivery(self):
         kwargs = dict(decision='rejected', notes='Entrega rechazada tras la inspección.', previous_inspection=0)
         self.assertTrue(self.inspect(**kwargs)[2])

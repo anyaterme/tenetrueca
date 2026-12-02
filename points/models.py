@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class PointMovementQuerySet(models.QuerySet):
@@ -15,15 +16,17 @@ class PointMovementQuerySet(models.QuerySet):
 
 class PointMovement(models.Model):
     class Reason(models.TextChoices):
-        REGISTRATION = 'registration', 'Alta de cuenta'
-        OBJECT_ACCEPTED = 'object_accepted', 'Objeto aceptado'
-        OBJECT_PICKED_UP = 'object_picked_up', 'Objeto retirado'
+        REGISTRATION = 'registration', _('Puntos de bienvenida')
+        OBJECT_ACCEPTED = 'object_accepted', _('Objeto aceptado')
+        OBJECT_PICKED_UP = 'object_picked_up', _('Objeto retirado')
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name='point_movements',
     )
+    rule_version = models.ForeignKey('configuration.FunctionalRule', null=True, blank=True,
+                                     on_delete=models.PROTECT, related_name='movements')
     amount = models.SmallIntegerField()
     reason = models.CharField(max_length=32, choices=Reason.choices, db_index=True)
     reference = models.CharField(max_length=80, unique=True)
@@ -42,6 +45,8 @@ class PointMovement(models.Model):
         ordering = ['-created_at', '-pk']
         indexes = [models.Index(fields=['user', 'created_at'])]
         constraints = [
+            models.UniqueConstraint(fields=['user'], condition=Q(reason='registration', rule_version__isnull=False),
+                                    name='one_versioned_welcome_per_account'),
             models.CheckConstraint(
                 condition=~Q(amount=0),
                 name='points_movement_amount_nonzero',

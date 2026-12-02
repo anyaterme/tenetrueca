@@ -8,7 +8,7 @@ from core.permissions import (
     user_can_manage_users,
     user_can_moderate,
 )
-from configuration.permissions import MANAGE_EMAIL, can_use_configuration_feature, direct_configuration_grants
+from configuration.permissions import MANAGE_EMAIL, MANAGE_POINTS, VIEW_POINTS, can_use_configuration_feature, direct_configuration_grants
 from faq.permissions import user_can_manage_faq
 from locations.permissions import user_can_manage_centers
 from backoffice.center_filter import get_admin_center_filter
@@ -33,6 +33,8 @@ def staff_capabilities(request):
         'can_receive_objects': can_receive,
         'can_manage_users': user_can_manage_users(request.user),
         'can_manage_staff': user_can_manage_staff(request.user),
+        'can_view_point_rules': can_use_configuration_feature(grants, VIEW_POINTS),
+        'can_manage_point_rules': can_use_configuration_feature(grants, MANAGE_POINTS),
         'can_manage_email_configuration': can_use_configuration_feature(grants, MANAGE_EMAIL),
         'can_manage_faq': user_can_manage_faq(request.user),
         'can_manage_centers': user_can_manage_centers(request.user),

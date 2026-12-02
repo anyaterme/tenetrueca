@@ -2766,3 +2766,19 @@ div.moderation-decision-options {
     width: 100%;
   }
 }
+
+
+/* Versioned point rules use the same surfaces and colours as the SMTP settings. */
+.point-rule-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.point-rule-panel { overflow-wrap: anywhere; }
+.point-rule-panel dl { margin: 1.25rem 0; }
+.point-rule-panel dt { margin-top: .8rem; color: var(--bo-muted); font-size: .875rem; }
+.point-rule-panel dd { margin: .2rem 0 0; }
+.point-rule-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.point-rule-history { display: grid; gap: 1rem; }

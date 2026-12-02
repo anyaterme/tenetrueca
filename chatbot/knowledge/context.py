@@ -49,7 +49,7 @@ def build_context(candidates, *, limits, now):
             not official_faq(f), -f.relevance, f.authority_level,
             -(f.updated_at.timestamp() if f.updated_at else 0), f.source.source_id)):
         text = item.title + '\n' + item.content
-        blocked = (set() if official_faq(item) else
+        blocked = (set() if official_faq(item) or item.claim_ids == ('points.pickup_cost',) else
                    set(conflicting_claims(text)) | set(item.claim_ids).intersection(BLOCKED_CLAIMS))
         if blocked:
             conflicts.update(blocked)

@@ -1,10 +1,11 @@
 {% extends "layouts/account.html" %}
 
-{% block title %}Movimientos de puntos · TRUEC@{% endblock %}
-{% block account_breadcrumb_label %}Movimientos de puntos{% endblock %}
-{% block account_title %}Movimientos de puntos{% endblock %}
-{% block account_subtitle %}<p>Tu saldo se calcula a partir de este historial.</p>{% endblock %}
-{% block account_actions %}<div class="points-balance"><strong>{{ balance }}</strong><span>puntos</span></div>{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Movimientos de puntos" %} · TRUEC@{% endblock %}
+{% block account_breadcrumb_label %}{% translate "Movimientos de puntos" %}{% endblock %}
+{% block account_title %}{% translate "Movimientos de puntos" %}{% endblock %}
+{% block account_subtitle %}<p>{% translate "Tu saldo se calcula a partir de este historial." %}</p>{% endblock %}
+{% block account_actions %}<div class="points-balance"><strong>{{ balance }}</strong><span>{% translate "puntos" %}</span></div>{% endblock %}
 
 {% block account_content %}
   <section class="profile-section">
@@ -21,14 +22,14 @@
         {% endfor %}
       </div>
       {% if paginator.num_pages > 1 %}
-        <nav class="account-pagination" aria-label="Páginas de movimientos">
-          {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-          <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
-          {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+        <nav class="account-pagination" aria-label="{% translate 'Páginas de movimientos' %}">
+          {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+          <span>{% blocktranslate with number=page_obj.number total=paginator.num_pages %}Página {{ number }} de {{ total }}{% endblocktranslate %}</span>
+          {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Siguiente" %}</a>{% endif %}
         </nav>
       {% endif %}
     {% else %}
-      <div class="account-empty"><h2>Sin movimientos</h2><p>Los movimientos aparecerán aquí cuando ganes o utilices puntos.</p></div>
+      <div class="account-empty"><h2>{% translate "Sin movimientos" %}</h2><p>{% translate "Los movimientos aparecerán aquí cuando ganes o utilices puntos." %}</p></div>
     {% endif %}
   </section>
 {% endblock %}

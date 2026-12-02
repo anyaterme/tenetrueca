@@ -4,7 +4,7 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.urls import reverse
 from django.utils import timezone
 
@@ -28,7 +28,7 @@ from reservations.services import (
 )
 
 
-class ReservationWorkflowTests(TestCase):
+class ReservationFixture:
     @classmethod
     def setUpTestData(cls):
         User = get_user_model()
@@ -109,6 +109,8 @@ class ReservationWorkflowTests(TestCase):
             validated_by=self.validator,
         )
 
+
+class ReservationWorkflowTests(ReservationFixture, TestCase):
     def test_new_reservation_expires_after_seven_days_by_default(self):
         item = self.create_item()
         reservation = create_reservation(inventory_item_id=item.pk, user=self.requester)
@@ -379,3 +381,38 @@ class ReservationWorkflowTests(TestCase):
             with self.subTest(token=token[:12]):
                 with self.assertRaises(InvalidReservationToken):
                     reservation_from_qr_token(token)
+
+
+@skipUnlessDBFeature('has_select_for_update')
+class ConcurrentPickupTests(ReservationFixture, TransactionTestCase):
+    def test_simultaneous_pickups_after_price_change_charge_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from django.db import close_old_connections
+        from configuration.point_rules import PICKUP, change_amount, current_version
+        from configuration.tests.test_point_rules import editor
+
+        self.setUpTestData()
+        item = self.create_item()
+        reservation = create_reservation(inventory_item_id=item.pk, user=self.requester)
+        self.assertEqual(points_balance(self.requester), 100)
+        rule = change_amount(PICKUP, expected_version=current_version(PICKUP).version,
+                             value=67, reason='Nuevo coste de recogida', actor=editor())
+        token = reservation.qr_token()
+        barrier = Barrier(2)
+
+        def pickup(_):
+            close_old_connections()
+            try:
+                barrier.wait(timeout=8)
+                return complete_pickup(token=token, operator=self.operator)[1]
+            except InvalidReservationToken:
+                return False
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertCountEqual(pool.map(pickup, range(2)), [True, False])
+        movement = PointMovement.objects.get(reason=PointMovement.Reason.OBJECT_PICKED_UP)
+        self.assertEqual((movement.amount, movement.rule_version_id), (-67, rule.pk))
+        self.assertEqual(points_balance(self.requester), 33)

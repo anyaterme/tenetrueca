@@ -1,5 +1,6 @@
 {% extends "layouts/account.html" %}
 
+{% load i18n %}
 {% block title %}Mi perfil · TRUEC@{% endblock %}
 {% block account_breadcrumb_label %}Mi perfil{% endblock %}
 {% block account_title %}Mi perfil{% endblock %}
@@ -57,7 +58,7 @@
         {% include "components/profile_row.html" with label="Correo electrónico" value=user.email empty_label="No informado" %}
         {% include "components/profile_row.html" with label="Punto limpio habitual" value=user.habitual_recycling_center empty_label="Sin seleccionar" action_label="Cambiar" action_url=edit_url %}
         {% url 'points:movements' as points_url %}
-        {% include "components/profile_row.html" with label="Saldo de puntos" value=points_balance empty_label="0" action_label="Ver movimientos" action_url=points_url %}
+        {% include "components/profile_row.html" with label=_("Saldo de puntos") value=points_balance empty_label="0" action_label=_("Ver movimientos") action_url=points_url %}
       </dl>
       <div class="profile-guidance">
         <span aria-hidden="true">i</span>

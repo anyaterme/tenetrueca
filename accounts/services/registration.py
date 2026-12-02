@@ -219,6 +219,10 @@ class RegistrationService:
             and user.account_status == User.AccountStatus.PENDING
             and user.auth_source == User.AuthSource.LOCAL
             and not user.has_usable_password()
+            and user.consent_accepted_at is not None
+            and not user.external_auth_id and not user.reconciled_from_user_id
+            and not user.groups.exclude(name=ROLE_CITIZEN).exists()
+            and RegistrationVerificationToken.objects.filter(user=user).exists()
         )
 
     @classmethod
@@ -239,16 +243,16 @@ class RegistrationService:
 
     @classmethod
     def complete(cls, *, raw_token, password):
-        now = timezone.now()
         with center_transaction():
             try:
-                record = RegistrationVerificationToken.objects.select_for_update().get(
-                    token_hash=cls.hash_token(raw_token)
-                )
+                record = RegistrationVerificationToken.objects.only('user_id').get(token_hash=cls.hash_token(raw_token))
+                # Resends also lock the user before changing any tokens.
+                user = User.objects.select_for_update().get(pk=record.user_id)
+                record = RegistrationVerificationToken.objects.select_for_update().get(pk=record.pk)
             except RegistrationVerificationToken.DoesNotExist as error:
                 raise InvalidRegistrationToken from error
 
-            user = User.objects.select_for_update().get(pk=record.user_id)
+            now = timezone.now()
             if (
                 record.used_at is not None
                 or record.invalidated_at is not None
@@ -265,7 +269,7 @@ class RegistrationService:
 
             citizen_group, _ = Group.objects.get_or_create(name=ROLE_CITIZEN)
             user.groups.add(citizen_group)
-            award_registration_points(user=user)
+            movement, _ = award_registration_points(user=user)
 
             record.used_at = now
             record.save(update_fields=['used_at'])
@@ -274,4 +278,4 @@ class RegistrationService:
                 used_at__isnull=True,
                 invalidated_at__isnull=True,
             ).exclude(pk=record.pk).update(invalidated_at=now)
-            return user
+            return user, movement

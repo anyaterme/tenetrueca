@@ -1,6 +1,7 @@
 {% extends "layouts/account.html" %}
 {% load static %}
 
+{% load i18n %}
 {% block title %}Inicio · TRUEC@{% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20260925-3">{% endblock %}
 
@@ -22,14 +23,14 @@
   <section class="dashboard-balance" aria-labelledby="dashboard-balance-title">
     <img src="{% static 'img/brand/trueca-icon.png' %}" alt="" width="400" height="400">
     <div class="dashboard-balance__copy">
-      <p id="dashboard-balance-title">Tu saldo</p>
-      <strong>{{ points_balance }} punto{{ points_balance|pluralize }}</strong>
-      <small>Gana puntos cuando un objeto que entregas es aceptado.</small>
+      <p id="dashboard-balance-title">{% translate "Tu saldo" %}</p>
+      <strong>{% blocktranslate count amount=points_balance %}{{ amount }} punto{% plural %}{{ amount }} puntos{% endblocktranslate %}</strong>
+      <small>{% translate "Tu saldo incluye los puntos de bienvenida y los movimientos por entregas y recogidas." %}</small>
     </div>
-    <a href="{% url 'points:movements' %}">Ver movimientos <span aria-hidden="true">›</span></a>
+    <a href="{% url 'points:movements' %}">{% translate "Ver movimientos" %} <span aria-hidden="true">›</span></a>
     <div class="dashboard-balance__tip">
       <span aria-hidden="true">＋</span>
-      <p>Gana puntos al entregar objetos aceptados.</p>
+      <p>{% translate "Gana puntos al entregar objetos aceptados." %}</p>
     </div>
   </section>
 

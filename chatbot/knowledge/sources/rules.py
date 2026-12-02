@@ -1,7 +1,7 @@
-"""Only approved facts. Read constants, never balances, ledgers or mutating services."""
+"""Approved facts backed by current public rule versions."""
 from dataclasses import dataclass
 
-from points import services as point_rules
+from configuration.point_rules import public_amounts
 
 from ..contracts import RuleFact
 from ..normalization import lexical_score
@@ -14,16 +14,15 @@ class RuleDefinition:
     claim: str
     title: str
     content: str
-    value: int | bool
+    value: bool | None
     event: str
     scope: str
     conditions: tuple[str, ...]
-    constant: str | None = None
+    amount_key: str | None = None
     english: str = ''
 
 
-# Content is approved explanatory wording, not a duplicate database corpus. Numbers are
-# guarded against drift in their actual constants; a changed number needs explicit approval.
+# Event descriptions are reviewed; their amounts come from the current database versions.
 RULES = (
     # Descriptive capabilities already verified for Phase 1 and on the public portal.
     # No deadlines, prices, admission conditions or promise of acceptance.
@@ -39,14 +38,18 @@ RULES = (
                    'Would you like to know how to publish an object or make a reservation?'),
     RuleDefinition('points.registration', 'Puntos por registro público',
                    'Recibes {value} puntos cuando completas el registro público y activas tu cuenta.',
-                   100, 'public_registration_completed', 'registration',
-                   ('Registro público completado y cuenta activada.',), 'REGISTRATION_POINTS',
+                   None, 'public_registration_completed', 'registration',
+                   ('Registro público completado y cuenta activada.',), 'registration',
                    'You receive {value} points when you complete public registration and activate your account.'),
     RuleDefinition('points.accepted_delivery', 'Puntos por entrega físicamente aceptada',
                    'Recibes {value} puntos cuando el personal autorizado acepta físicamente el objeto entregado.',
-                   100, 'physical_delivery_accepted', 'delivery',
-                   ('La entrega debe ser aceptada físicamente por personal autorizado.',), 'ACCEPTED_OBJECT_POINTS',
+                   None, 'physical_delivery_accepted', 'delivery',
+                   ('La entrega debe ser aceptada físicamente por personal autorizado.',), 'delivery',
                    'You receive {value} points when authorized staff physically accept the delivered object.'),
+    RuleDefinition('points.pickup_cost', 'Coste de la recogida física',
+                   'Reservar no consume puntos. Al recoger el artículo se descuentan {value} puntos.',
+                   None, 'physical_pickup', 'pickup', ('Recogida física completada.',), 'pickup',
+                   'Reserving an item does not use points. You spend {value} points when you collect it.'),
     RuleDefinition('points.publication', 'Publicar no concede puntos por sí mismo',
                    'No. Publicar un objeto no genera puntos por sí mismo; se conceden cuando el personal autorizado acepta físicamente la entrega.',
                    False, 'publication_created', 'publication',
@@ -62,26 +65,27 @@ RULES = (
 
 def retrieve(query, now, *, include_overview=False):
     fragments, facts, conflicts = [], [], []
+    amounts = public_amounts()
     for rule in RULES:
         if rule.claim not in APPROVED_CLAIMS:
             continue
+        if rule.claim == 'points.pickup_cost' and not {'recogida', 'cargo'}.intersection(query.terms):
+            continue
         if rule.claim == 'platform.overview' and not include_overview:
             continue
-        content = rule.content.format(value=rule.value)
+        value = amounts[rule.amount_key] if rule.amount_key else rule.value
+        content = rule.content.format(value=value)
         score = lexical_score(query, rule.title, content)
         if rule.claim == 'platform.overview':
             score = max(score, 1)  # An explicitly recognized ES/EN identity question.
         if score <= 0:
-            continue
-        if rule.constant and getattr(point_rules, rule.constant) != rule.value:
-            conflicts.append(f'approved_rule_drift:{rule.claim}')
             continue
         source_id = f'business_rule:{rule.claim}'
         fragments.append(fragment(
             'business_rule', rule.claim, rule.title, content, url=None,
             updated_at=None, now=now, relevance=score, method='structured', claims=(rule.claim,),
         ))
-        facts.append(RuleFact(rule.claim, rule.value, 'points' if type(rule.value) is int else None,
+        facts.append(RuleFact(rule.claim, value, 'points' if type(value) is int else None,
                               rule.event, rule.scope, rule.conditions, (source_id,),
-                              localized_content=(('es', content), ('en', rule.english.format(value=rule.value)))))
+                              localized_content=(('es', content), ('en', rule.english.format(value=value)))))
     return fragments, facts, conflicts

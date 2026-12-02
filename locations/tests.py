@@ -123,7 +123,7 @@ class CenterTests(TestCase):
         self.assertEqual(client.post(reverse('locations:edit', args=[self.center.pk]), self.payload()).status_code, 403)
         self.client.force_login(self.admin)
         self.client.get(reverse('locations:edit', args=[self.center.pk]))
-        self.assertEqual(AuditEvent.objects.count(), 0)
+        self.assertFalse(AuditEvent.objects.filter(entity='RecyclingCenter').exists())
 
     def test_navigation_and_search(self):
         self.client.force_login(self.admin)

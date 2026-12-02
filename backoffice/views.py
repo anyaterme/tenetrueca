@@ -29,7 +29,7 @@ from backoffice.center_filter import (
     set_admin_center_filter,
 )
 from configuration.permissions import (
-    ACCESS_CONFIGURATION, MANAGE_EMAIL, can_use_configuration_feature, configuration_permissions,
+    ACCESS_CONFIGURATION, MANAGE_EMAIL, MANAGE_POINTS, VIEW_POINTS, can_use_configuration_feature, configuration_permissions,
     direct_configuration_grants, eligible_for_configuration,
 )
 from backoffice.models import StaffAuditEvent, StaffInvitation
@@ -796,9 +796,14 @@ def team_detail(request, pk):
             messages.success(request, 'Los datos de la persona del equipo se han actualizado.')
             return redirect('backoffice:team_detail', pk=member.pk)
 
+    from backoffice.forms import StaffPointAccessForm
+    point_access_form = None
     email_access_form = None
     if request.user.is_superuser and eligible_for_configuration(member):
         grants = direct_configuration_grants(member)
+        point_access_form = StaffPointAccessForm(initial={
+            'view_rules': VIEW_POINTS in grants, 'manage_rules': MANAGE_POINTS in grants,
+        })
         email_access_form = StaffEmailAccessForm(initial={
             'email_configuration_access': can_use_configuration_feature(grants, MANAGE_EMAIL),
         })
@@ -816,6 +821,7 @@ def team_detail(request, pk):
             'staff_section': 'team',
             'member': member,
             'form': form,
+            'point_access_form': point_access_form,
             'email_access_form': email_access_form,
             'activity': activity,
             'staff_since': staff_since,
@@ -850,6 +856,32 @@ def team_email_access(request, pk):
         else:
             member.user_permissions.remove(email)
     messages.success(request, _('Acceso a la configuración del correo guardado.'))
+    return redirect('backoffice:team_detail', pk=member.pk)
+
+
+@login_required
+@staff_management_required
+@require_POST
+def team_point_access(request, pk):
+    from backoffice.forms import StaffPointAccessForm
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    form = StaffPointAccessForm(request.POST)
+    if not form.is_valid():
+        return HttpResponseBadRequest(form.errors.as_text(), content_type='text/plain')
+    with center_transaction():
+        member = get_object_or_404(get_user_model().objects.select_for_update(), pk=pk, is_staff=True)
+        if not eligible_for_configuration(member):
+            raise PermissionDenied
+        permissions = {p.codename: p for p in configuration_permissions()}
+        if form.cleaned_data['view_rules']:
+            member.user_permissions.add(permissions[ACCESS_CONFIGURATION])
+        for code, field in ((VIEW_POINTS, 'view_rules'), (MANAGE_POINTS, 'manage_rules')):
+            if form.cleaned_data[field]:
+                member.user_permissions.add(permissions[code])
+            else:
+                member.user_permissions.remove(permissions[code])
+    messages.success(request, _('Permisos de reglas de puntos guardados.'))
     return redirect('backoffice:team_detail', pk=member.pk)
 
 

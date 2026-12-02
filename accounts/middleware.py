@@ -1,6 +1,24 @@
 from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve
+from django.utils import translation
+from django.utils.cache import patch_vary_headers
+
+
+class RequestLanguageMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        language = translation.get_language()
+        if request.headers.get('Accept-Language') or settings.LANGUAGE_COOKIE_NAME in request.COOKIES:
+            language = translation.get_language_from_request(request)
+        with translation.override(language):
+            request.LANGUAGE_CODE = translation.get_language()
+            response = self.get_response(request)
+            response.headers.setdefault('Content-Language', request.LANGUAGE_CODE)
+            patch_vary_headers(response, ('Accept-Language', 'Cookie'))
+            return response
 
 
 class ForcePasswordChangeMiddleware:

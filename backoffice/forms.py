@@ -184,3 +184,14 @@ class StaffEmailAccessForm(forms.Form):
     email_configuration_access = forms.BooleanField(
         label=_('Acceso a la configuración del correo'), required=False,
     )
+
+
+class StaffPointAccessForm(forms.Form):
+    view_rules = forms.BooleanField(label=_('Consultar reglas de puntos e historial'), required=False)
+    manage_rules = forms.BooleanField(label=_('Modificar reglas de puntos'), required=False)
+
+    def clean(self):
+        values = super().clean()
+        if values.get('manage_rules') and not values.get('view_rules'):
+            self.add_error('manage_rules', _('Para modificar reglas se necesita permiso de consulta.'))
+        return values

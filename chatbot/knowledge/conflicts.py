@@ -20,7 +20,7 @@ def conflicting_claims(text):
     if (terms.intersection({'cargo', 'cobro', 'cobrar', 'descontar'})
             or any(term.startswith(('descont', 'cobr')) for term in terms)):
         found.add('points.reservation_charge')
-    if re.search(r'\b(?:50|cincuenta|fifty)\s+(puntos|points)\b', normalized):
+    if ('puntos' in terms and reservation_domain and re.search(r'\d|cost|precio|cuestan', normalized)):
         found.add('points.reservation_charge')
     if (terms.intersection({'electrodomestico', 'cafetera', 'tostadora', 'batidora', 'plancha'})
             or {'pequeno', 'electrico'}.issubset(terms)

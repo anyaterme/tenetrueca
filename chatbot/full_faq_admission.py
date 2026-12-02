@@ -248,8 +248,7 @@ def render_admission(part, request, fragments, language, prior_users=()):
         points = reviewed_answer('delivery_points', fragments, language)
         if points:
             sources.append(points[1])
-            text += (' You earn 100 points when staff accept the item at drop-off.' if english else
-                     ' Recibirás 100 puntos cuando el personal acepte la entrega física.')
+            text += ' ' + points[0]
         else:
             text += (' An accepted delivery can earn points.' if english else ' La entrega aceptada puede dar puntos.')
 

@@ -1,6 +1,7 @@
 msgid ""
 msgstr ""
 "Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Configuración"
@@ -20,3 +21,255 @@ msgstr "Save email access"
 
 msgid "Acceso a la configuración del correo guardado."
 msgstr "Email configuration access saved."
+
+msgid "Reglas de puntos"
+msgstr "Point rules"
+
+msgid "Puntos de bienvenida"
+msgstr "Welcome points"
+
+msgid "Bono único por el registro público de un ciudadano."
+msgstr "One-time credit for a citizen’s public registration."
+
+msgid "Primera activación pública"
+msgstr "First public account activation"
+
+msgid "Entrega de artículo"
+msgstr "Item drop-off"
+
+msgid "Abono por un artículo aceptado, incluida la entrega para transferencia RAE."
+msgstr "Credit for an accepted item, including electrical items accepted for transfer."
+
+msgid "Aceptación de la entrega física"
+msgstr "Physical drop-off accepted"
+
+msgid "Retirada de artículo"
+msgstr "Item collection"
+
+msgid "Cargo por un artículo recogido en el punto limpio."
+msgstr "Charge for collecting an item at a recycling centre."
+
+msgid "Recogida física"
+msgstr "Physical collection"
+
+msgid "Introduce un importe entero entre 1 y 32767."
+msgstr "Enter a whole number between 1 and 32767."
+
+msgid "La regla de puntos no está disponible. Inténtalo más tarde."
+msgstr "The point rule is unavailable. Please try again later."
+
+msgid "Indica el motivo de la modificación."
+msgstr "Enter a reason for the change."
+
+msgid "Otro administrador ha modificado la regla. Revisa el valor vigente."
+msgstr "Another administrator changed this rule. Reload and review its current value."
+
+msgid "Evento"
+msgstr "Event"
+
+msgid "Importe vigente"
+msgstr "Current amount"
+
+msgid "Vigente desde"
+msgstr "Effective from"
+
+msgid "Última modificación"
+msgstr "Last changed"
+
+msgid "Modificar importe"
+msgstr "Change amount"
+
+msgid "Historial"
+msgstr "History"
+
+msgid "Ver movimientos"
+msgstr "View transactions"
+
+msgid "Inicialización del sistema"
+msgstr "System initialization"
+
+msgid "Sin información histórica"
+msgstr "Historical details unavailable"
+
+msgid "Vigente"
+msgstr "Current"
+
+msgid "Histórica"
+msgstr "Historical"
+
+msgid "Importe anterior"
+msgstr "Previous amount"
+
+msgid "Nuevo importe"
+msgstr "New amount"
+
+msgid "Vigencia"
+msgstr "Effective period"
+
+msgid "Motivo de la modificación"
+msgstr "Reason for change"
+
+msgid "Inicialización de las reglas de puntos versionadas."
+msgstr "Initialization of versioned point rules."
+
+msgid "El nuevo importe se aplicará a las próximas operaciones. Los movimientos anteriores conservarán su importe."
+msgstr "The new amount applies to future transactions. Previous transactions will keep their original amounts."
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Confirmar modificación"
+msgstr "Confirm change"
+
+msgid "Volver a cargar"
+msgstr "Reload"
+
+msgid "Sin cambios de importe."
+msgstr "The amount is unchanged."
+
+msgid "Regla de puntos actualizada."
+msgstr "Point rule updated."
+
+msgid "Consultar reglas de puntos e historial"
+msgstr "View point rules and history"
+
+msgid "Modificar reglas de puntos"
+msgstr "Change point rules"
+
+msgid "Para modificar reglas se necesita permiso de consulta."
+msgstr "Viewing permission is required to change rules."
+
+msgid "Permisos de reglas de puntos guardados."
+msgstr "Point rule permissions saved."
+
+msgid "Guardar permisos de puntos"
+msgstr "Save point permissions"
+
+#, python-format
+msgid "Tu cuenta está activa. Has recibido %(amount)s puntos de bienvenida."
+msgstr "Your account is active. You have received %(amount)s welcome points."
+
+#, python-format
+msgid "Al activar tu cuenta recibirás %(amount)s puntos de bienvenida."
+msgstr "You will receive %(amount)s welcome points when you activate your account."
+
+msgid "Tu saldo incluye los puntos de bienvenida y los movimientos por entregas y recogidas."
+msgstr "Your balance includes welcome points, drop-offs and collections."
+
+msgid "Gana puntos al entregar objetos aceptados."
+msgstr "Earn points when staff accept your items."
+
+msgid "puntos"
+msgstr "points"
+
+#, python-format
+msgid "Cuando el personal acepta tu entrega física recibes %(amount)s puntos para utilizar en el catálogo."
+msgstr "When staff accept your item in person, you earn %(amount)s points to use in the catalogue."
+
+#, python-format
+msgid "Reservar no consume puntos. Al recoger el artículo se descuentan %(amount)s puntos."
+msgstr "Reservations do not use points. %(amount)s points are deducted when you collect the item."
+
+msgid "Recepción aceptada para transferencia. Se han abonado los puntos de la entrega."
+msgstr "Item accepted for transfer. The drop-off points have been credited."
+
+#, python-format
+msgid "Importes vigentes: %(welcome)s puntos de bienvenida al activar tu cuenta, %(delivery)s por entrega física aceptada y %(pickup)s de coste al recoger un artículo."
+msgstr "Current amounts: %(welcome)s welcome points when you activate your account, %(delivery)s for an accepted drop-off and a cost of %(pickup)s when you collect an item."
+
+#, python-format
+msgid "Revisar los importes de la FAQ «%(title)s»."
+msgstr "Review the amounts in the FAQ “%(title)s”."
+
+msgid "Movimientos de puntos"
+msgstr "Point transactions"
+
+msgid "Tu saldo se calcula a partir de este historial."
+msgstr "Your balance is calculated from these transactions."
+
+msgid "Anterior"
+msgstr "Previous"
+
+msgid "Siguiente"
+msgstr "Next"
+
+msgid "Sin movimientos"
+msgstr "No transactions"
+
+msgid "Los movimientos aparecerán aquí cuando ganes o utilices puntos."
+msgstr "Transactions will appear here when you earn or spend points."
+
+msgid "Páginas de movimientos"
+msgstr "Transaction pages"
+
+#, python-format
+msgid "Página %(number)s de %(total)s"
+msgstr "Page %(number)s of %(total)s"
+
+msgid "Tu saldo"
+msgstr "Your balance"
+
+msgid "Saldo de puntos"
+msgstr "Point balance"
+
+msgid "Objeto aceptado"
+msgstr "Item accepted"
+
+msgid "Objeto retirado"
+msgstr "Item collected"
+
+#, python-format
+msgid "No tienes saldo suficiente. Necesitas %(required)s puntos y dispones de %(balance)s."
+msgstr "You need %(required)s points and have %(balance)s."
+
+msgid "La cantidad no corresponde al motivo del movimiento."
+msgstr "The amount does not match the transaction reason."
+
+msgid "Utiliza la configuración de reglas de puntos."
+msgstr "Use the point rule settings."
+
+msgid "La referencia de puntos ya está asociada a otro movimiento."
+msgstr "This point reference already belongs to a different transaction."
+
+msgid "No se pudo guardar la operación de puntos. Inténtalo de nuevo."
+msgstr "The point transaction could not be saved. Please try again."
+
+msgid "Regla de puntos"
+msgstr "Point rule"
+
+msgid "Versión de la regla"
+msgstr "Rule version"
+
+msgid "Origen"
+msgstr "Source"
+
+msgid "Puntos por entrega física"
+msgstr "Physical drop-off points"
+
+msgid "Configurar reglas de puntos"
+msgstr "Configure point rules"
+
+msgid "Versiones anteriores sin identificar"
+msgstr "Unidentified historical versions"
+
+#, python-format
+msgid "%(amount)s punto"
+msgid_plural "%(amount)s puntos"
+msgstr[0] "%(amount)s point"
+msgstr[1] "%(amount)s points"
+
+msgid "Recibido para transferencia. Se han abonado los puntos de la entrega."
+msgstr "Received for transfer. The drop-off points have been credited."
+
+msgid "Entrega aceptada para transferencia. Ya se han abonado los puntos de la entrega."
+msgstr "Drop-off accepted for transfer. The drop-off points have been credited."
+
+msgid "Introduce el número de puntos que se descontarán en la recogida."
+msgstr "Enter the number of points deducted at collection."
+
+#, python-format
+msgid "Los importes de esta respuesta están pendientes de revisión. Se aplican %(welcome)s por activación, %(delivery)s por entrega aceptada y un cargo de %(pickup)s por recogida."
+msgstr "The amounts in this answer are under review. The current amounts are %(welcome)s for activation, %(delivery)s for an accepted drop-off and a charge of %(pickup)s for collection."
+
+msgid "Anterior al versionado"
+msgstr "Predates version tracking"

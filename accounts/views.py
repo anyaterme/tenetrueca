@@ -1,3 +1,5 @@
+from configuration.point_rules import REGISTRATION, current_version
+from django.utils.translation import gettext
 from locations.locking import center_transaction
 from django.conf import settings
 from django.contrib import messages
@@ -127,6 +129,7 @@ class RegisterView(LocalAuthenticationOnlyMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['welcome_amount'] = current_version(REGISTRATION).value
         context['turnstile_site_key'] = settings.TURNSTILE_SITE_KEY
         return context
 
@@ -226,7 +229,7 @@ class RegistrationActivateView(LocalAuthenticationOnlyMixin, View):
             return render(request, self.template_name, {'form': form})
 
         try:
-            user = RegistrationService.complete(
+            user, movement = RegistrationService.complete(
                 raw_token=token,
                 password=form.cleaned_data['new_password1'],
             )
@@ -238,7 +241,8 @@ class RegistrationActivateView(LocalAuthenticationOnlyMixin, View):
 
         login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
         request.session.pop('registration_email', None)
-        messages.success(request, 'Tu cuenta se ha activado correctamente.')
+        messages.success(request, gettext('Tu cuenta está activa. Has recibido %(amount)s puntos de bienvenida.')
+                         % {'amount': movement.amount})
         return redirect(authenticated_home_url(user))
 
 

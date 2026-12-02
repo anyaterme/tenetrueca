@@ -55,7 +55,7 @@ class ConfigurationInitializationTests(TestCase):
         with self.assertRaisesMessage(CommandError, 'Se esperaban 0'):
             run_command('--apply', '--expect-grants', '0')
         self.assertFalse(self.admin.user_permissions.exists())
-        self.assertFalse(AuditEvent.objects.exists())
+        self.assertFalse(AuditEvent.objects.filter(action__startswith='configuration.').exists())
         run_command('--apply', '--expect-grants', '2')
         self.assertEqual(self.admin.user_permissions.count(), 2)
 
@@ -127,7 +127,7 @@ class ConfigurationInitializationTests(TestCase):
         MigrationRecorder(connection).migration_qs.filter(**MIGRATION).delete()
         with self.assertRaisesMessage(CommandError, '0003_individual_access'):
             run_command('--apply')
-        self.assertFalse(AuditEvent.objects.exists())
+        self.assertFalse(AuditEvent.objects.filter(action__startswith='configuration.').exists())
         self.assertFalse(self.admin.user_permissions.exists())
 
     def test_failure_rolls_back_both_grants_and_audit_and_allows_retry(self):
@@ -135,7 +135,7 @@ class ConfigurationInitializationTests(TestCase):
         with patch.object(AuditEvent.objects, 'create', side_effect=RuntimeError('seal failure')):
             with self.assertRaisesMessage(RuntimeError, 'seal failure'):
                 run_command('--apply')
-        self.assertFalse(AuditEvent.objects.exists())
+        self.assertFalse(AuditEvent.objects.filter(action__startswith='configuration.').exists())
         self.assertFalse(self.admin.user_permissions.exists())
         run_command('--apply')
         self.assertEqual(self.admin.user_permissions.count(), 2)

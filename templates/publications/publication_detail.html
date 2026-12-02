@@ -1,5 +1,5 @@
 {% extends "layouts/account.html" %}
-{% load static publication_destinations %}
+{% load static publication_destinations i18n %}
 
 {% block title %}{{ publication.title }} · TRUEC@{% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/publications.css' %}">{% endblock %}
@@ -17,7 +17,7 @@
       {% if publication.status == 'draft' %}Completa la información y envíala cuando esté lista.
       {% elif publication.status == 'pending_review' %}Nuestro equipo revisará la propuesta antes de aceptar físicamente el objeto.
       {% elif publication.status == 'changes_requested' %}Revisa las indicaciones, edita la publicación y envíala de nuevo.
-      {% elif publication.inventory_object.receipt_destination == 'recycling' %}Entrega aceptada para transferencia. Ya se han abonado los 100 puntos.
+      {% elif publication.inventory_object.receipt_destination == 'recycling' %}{% translate "Entrega aceptada para transferencia. Ya se han abonado los puntos de la entrega." %}
       {% elif rejected_delivery %}El operario ha rechazado la entrega física. No se han abonado puntos.
       {% elif publication.status == 'approved' and publication.category.destination == 'recycling' %}Propuesta aprobada. Puedes entregar el RAEE en el Punto Limpio.
       {% elif publication.status == 'approved' %}La propuesta está aprobada. La disponibilidad pública requiere todavía recepción y validación física.

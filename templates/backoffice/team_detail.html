@@ -43,6 +43,12 @@
               {% include "components/form_field.html" with field=email_access_form.email_configuration_access %}
               <button class="button button--secondary" type="submit">{% translate "Guardar acceso al correo" %}</button>
             </form>
+            <form class="staff-form" method="post" action="{% url 'backoffice:team_point_access' member.pk %}">
+              {% csrf_token %}
+              {% include "components/form_field.html" with field=point_access_form.view_rules %}
+              {% include "components/form_field.html" with field=point_access_form.manage_rules %}
+              <button class="button button--secondary" type="submit">{% translate "Guardar permisos de puntos" %}</button>
+            </form>
           {% else %}
             <p class="staff-muted">{% translate "Configuración requiere una cuenta activa del equipo con perfil Administración." %}</p>
           {% endif %}

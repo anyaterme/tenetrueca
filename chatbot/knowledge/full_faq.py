@@ -7,6 +7,8 @@ from hashlib import sha256
 from django.conf import settings
 from django.utils import timezone
 
+from configuration.point_content import editorial_text, point_faq
+from configuration.point_rules import public_amounts
 from faq.models import FAQ
 
 from .conflicts import unsafe_content
@@ -18,16 +20,18 @@ logger = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
-def _serialize(rows):
+def _serialize(rows, amounts):
     entries = []
     variants = {}
     for key in (*FAQS, *VARIANTS):
         reviewed = definition(key)
         description = VARIANTS[key][1] if key in VARIANTS else reviewed.title
+        description = description.format(**dict(amounts))
         variants.setdefault((reviewed.title, reviewed.revision), {})[key] = description
     for pk, title, answer in rows:
         entry = {'id': f'faq:{pk}', 'title': title, 'text': answer}
-        if keys := variants.get((title, revision_for(title, answer))):
+        revision = FAQS['points'].revision if point_faq(title, answer) else revision_for(title, answer)
+        if keys := variants.get((title, revision)):
             entry['reviewed'] = keys
         entries.append(entry)
     text = json.dumps(entries, ensure_ascii=False, separators=(',', ':'))
@@ -43,13 +47,18 @@ def load_snapshot(language):
         logger.warning('Chatbot full FAQ excluded unsafe public sources count=%s', len(published) - len(safe))
     if not safe:
         return KnowledgeBundle(language, (), (), (), 'no_evidence', '', generation_mode='full_faq')
-    context, version = _serialize(safe)
+    amounts = public_amounts()
+    safe = tuple((pk, title, projected) for pk, title, answer in safe
+                 if (projected := editorial_text(title, answer, amounts)) is not None)
+    if not safe:
+        return KnowledgeBundle(language, (), (), (), 'no_evidence', '', generation_mode='full_faq')
+    context, version = _serialize(safe, tuple(amounts.items()))
     if len(context) > settings.CHATBOT_FULL_FAQ_MAX_CHARS:
         logger.warning('Chatbot full FAQ budget exceeded chars=%s sources=%s version=%s', len(context), len(safe), version)
         return KnowledgeBundle(language, (), (), (), 'no_evidence', '', ('full_faq_budget',), 'full_faq',
                                context_version=version)
     now = timezone.now()
     fragments = tuple(fragments_for_row({'id': pk, 'question': title, 'answer': answer, 'updated_at': None},
-                                       now=now, method='full_faq')[0] for pk, title, answer in safe)
+                                       now=now, method='full_faq', amounts=amounts)[0] for pk, title, answer in safe)
     return KnowledgeBundle(language, fragments, (), (), 'grounded', context, generation_mode='full_faq',
                            context_version=version)

@@ -28,9 +28,6 @@ CENTERS = [
 ]
 
 RULES = [
-    ('puntos-registro', 'Puntos por registro', FunctionalRule.ValueType.INTEGER, 20),
-    ('puntos-deposito-base', 'Puntos base por deposito aceptado', FunctionalRule.ValueType.INTEGER, 10),
-    ('coste-recogida-base', 'Coste base de recogida', FunctionalRule.ValueType.INTEGER, 5),
     ('limite-publicaciones-diarias', 'Limite diario de publicaciones', FunctionalRule.ValueType.INTEGER, 5),
     ('limite-reservas-activas', 'Limite de reservas activas', FunctionalRule.ValueType.INTEGER, 3),
     ('plazo-recogida-dias', 'Plazo de recogida en dias', FunctionalRule.ValueType.INTEGER, 7),

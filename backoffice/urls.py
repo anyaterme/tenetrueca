@@ -26,6 +26,7 @@ urlpatterns = [
         name='team_grant_existing',
     ),
     path('equipo/<int:pk>/', views.team_detail, name='team_detail'),
+    path('equipo/<int:pk>/acceso-puntos/', views.team_point_access, name='team_point_access'),
     path('equipo/<int:pk>/acceso-correo/', views.team_email_access, name='team_email_access'),
     path(
         'equipo/<int:pk>/desactivar/',

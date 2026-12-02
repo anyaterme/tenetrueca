@@ -1,0 +1,18 @@
+{% extends "layouts/backoffice.html" %}
+{% load i18n %}
+{% block title %}{% translate "Reglas de puntos" %} · TRUEC@{% endblock %}
+{% block staff_breadcrumb %}{% translate "Configuración" %} / <a href="{% url 'configuration:point_rules' %}">{% translate "Reglas de puntos" %}</a>{% endblock %}
+{% block staff_title %}{{ rule.name }}{% endblock %}
+{% block staff_content %}
+<section class="staff-panel"><p>{{ rule.description }}</p>
+<p>{% translate "Importe vigente" %} <strong>{% if rule.sign < 0 %}−{% else %}+{% endif %}{{ current.value }}</strong></p>
+<form method="post" class="staff-form">{% csrf_token %}{{ form.version }}{{ form.version.errors }}{{ form.non_field_errors }}
+{% include "components/form_field.html" with field=form.value %}
+{% if rule.sign < 0 %}<p class="staff-muted">{% translate "Introduce el número de puntos que se descontarán en la recogida." %}</p>{% endif %}
+{% include "components/form_field.html" with field=form.reason %}
+<p>{% translate "El nuevo importe se aplicará a las próximas operaciones. Los movimientos anteriores conservarán su importe." %}</p>
+<a class="button button--secondary" href="{% url 'configuration:point_rules' %}">{% translate "Cancelar" %}</a>
+{% if form.non_field_errors and not form.version.errors %}<a href="{% url 'configuration:point_edit' rule.key %}">{% translate "Volver a cargar" %}</a>{% endif %}
+<button class="button button--primary" type="submit">{% translate "Confirmar modificación" %}</button>
+</form></section>
+{% endblock %}

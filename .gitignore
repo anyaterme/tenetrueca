@@ -38,6 +38,8 @@ db.sqlite3
 !backoffice/migrations/0004_inclusive_role_labels.py
 !core/migrations/0001_inclusive_role_names.py
 !configuration/migrations/0003_individual_access.py
+!configuration/migrations/0004_point_rules.py
+!points/migrations/0002_rule_version.py
 
 # Local and secret settings
 local_settings.py
@@ -73,6 +75,7 @@ deploy
 
 # Versioned evaluation specification and validation report; outputs stay outside Git.
 !docs/configuracion-acceso-individual.md
+!docs/reglas-de-puntos.md
 !docs/rae.md
 !docs/chatbot/phase2_final_validation.md
 !docs/chatbot/phase2_review_template.md

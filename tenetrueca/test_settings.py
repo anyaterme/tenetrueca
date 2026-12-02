@@ -25,3 +25,5 @@ CHATBOT_PROVIDER = 'mock'
 # natural conversation API tests select the production default independently.
 CHATBOT_GENERATION_MODE = 'extractive'
 CHATBOT_RATE_LIMIT_REQUESTS = 1000
+
+POINT_RULE_TEST_FIXTURES = True

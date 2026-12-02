@@ -22,10 +22,22 @@ class FunctionalRule(TimeStampedModel):
     effective_to = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
 
+    changed_by = models.ForeignKey('accounts.User', null=True, blank=True, on_delete=models.PROTECT,
+                                     related_name='point_rule_changes')
+    change_reason = models.TextField(blank=True)
+    origin = models.CharField(max_length=40, blank=True)
+
     class Meta:
+        permissions = [
+            ('view_point_rules', 'Puede consultar las reglas de puntos'),
+            ('manage_point_rules', 'Puede modificar las reglas de puntos'),
+        ]
         ordering = ['key', '-effective_from']
         constraints = [
-            models.UniqueConstraint(fields=['key', 'version'], name='unique_functional_rule_version')
+            models.UniqueConstraint(fields=['key', 'version'], name='unique_functional_rule_version'),
+            models.UniqueConstraint(fields=['key'], condition=models.Q(is_active=True,
+                key__in=('puntos-registro', 'puntos-deposito-base', 'coste-recogida-base')),
+                name='one_active_point_rule')
         ]
         indexes = [
             models.Index(fields=['key', 'is_active']),

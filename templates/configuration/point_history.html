@@ -1,0 +1,19 @@
+{% extends "layouts/backoffice.html" %}
+{% load i18n %}
+{% block title %}{% translate "Reglas de puntos" %} · TRUEC@{% endblock %}
+{% block staff_breadcrumb %}{% translate "Configuración" %} / <a href="{% url 'configuration:point_rules' %}">{% translate "Reglas de puntos" %}</a>{% endblock %}
+{% block staff_title %}{% translate "Historial" %} · {{ rule.name }}{% endblock %}
+{% block staff_content %}
+<div class="point-rule-history">
+{% for version in versions %}
+<section class="staff-panel point-rule-panel"><h2>v{{ version.version }} · {% if version.is_active %}{% translate "Vigente" %}{% else %}{% translate "Histórica" %}{% endif %}</h2>
+<dl><dt>{% translate "Importe anterior" %}</dt><dd>{% if version.previous %}{% if rule.sign < 0 %}−{% else %}+{% endif %}{{ version.previous }}{% else %}—{% endif %}</dd>
+<dt>{% translate "Nuevo importe" %}</dt><dd>{% if rule.sign < 0 %}−{% else %}+{% endif %}{{ version.value }}</dd>
+<dt>{% translate "Vigencia" %}</dt><dd>{{ version.effective_from|date:"DATETIME_FORMAT" }} – {{ version.effective_to|date:"DATETIME_FORMAT"|default:"…" }}</dd>
+<dt>{% translate "Última modificación" %}</dt><dd>{{ version.updated_at|date:"DATETIME_FORMAT" }} · {% include "configuration/_point_actor.html" %}</dd>
+<dt>{% translate "Origen" %}</dt><dd>{% if version.origin == 'migration' %}{% translate "Inicialización del sistema" %}{% elif version.origin == 'backoffice' %}Backoffice{% else %}{% translate "Sin información histórica" %}{% endif %}</dd>
+<dt>{% translate "Motivo de la modificación" %}</dt><dd>{% if version.origin == 'migration' %}{% translate "Inicialización de las reglas de puntos versionadas." %}{% else %}{{ version.change_reason|default:"—" }}{% endif %}</dd>
+</dl>
+{% if perms.points.view_pointmovement or perms.points.change_pointmovement %}<a href="{% url 'admin:points_pointmovement_changelist' %}?rule_version__id__exact={{ version.pk }}">{% translate "Ver movimientos" %}</a>{% endif %}
+</section>
+{% endfor %}</div>{% endblock %}

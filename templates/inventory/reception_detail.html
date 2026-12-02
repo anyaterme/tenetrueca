@@ -34,7 +34,7 @@
         {% if accepted_item %}
           <div class="staff-success"><strong>Objeto aceptado</strong>
             <p>Referencia {{ accepted_item.reference }} · {% translate "Centro de recepción" %} · {{ accepted_inspection.center.name|default:"Sin constancia" }}</p><p>{% translate "Ubicación operativa" %} · {{ accepted_item.center.name }}</p>
-            {% if accepted_item.receipt_destination == 'recycling' %}{% if accepted_item.status == 'transferred' %}<p>{% translate "Transferencia finalizada" %}</p>{% else %}<p>Recibido para transferencia. Se han abonado 100 puntos.</p>
+            {% if accepted_item.receipt_destination == 'recycling' %}{% if accepted_item.status == 'transferred' %}<p>{% translate "Transferencia finalizada" %}</p>{% else %}<p>{% translate "Recibido para transferencia. Se han abonado los puntos de la entrega." %}</p>
               <form method="post">{% csrf_token %}<button class="button button--secondary" name="action" value="finish_transfer">{% translate "Confirmar entrega en planta" %}</button></form>{% endif %}{% else %}<a href="{% url 'catalog:detail' reference=accepted_item.reference %}">Ver en el catálogo</a>{% endif %}
           </div>
         {% else %}

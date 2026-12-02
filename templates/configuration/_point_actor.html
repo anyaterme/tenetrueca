@@ -1,0 +1,1 @@
+{% load i18n %}{% if version.changed_by %}{{ version.changed_by }}{% elif version.origin == 'migration' %}{% translate "Inicialización del sistema" %}{% else %}{% translate "Sin información histórica" %}{% endif %}

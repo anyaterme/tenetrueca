@@ -17,7 +17,8 @@ from .generation import critical, validate_grounded, validate_no_faq_copy
 from .grounding import AssistantReply, EvidenceSelection, GeneratedAnswer, GroundedClaim, ValidatedReference
 from .knowledge.conflicts import unsafe_content
 from .knowledge.full_faq import load_snapshot
-from .knowledge.normalization import KnowledgeQuery, fold, words
+from .knowledge.normalization import KnowledgeQuery, fold, terms_for, words
+from .conversation_context import point_intent
 from .knowledge.reviewed_faq import reviewed_answer, reviewed_clause
 from .knowledge.sources import centers
 from .language import detect_language, message_language
@@ -333,6 +334,18 @@ def answer_full(question, history, *, interface_language, provider_factory):
     if private_turn(question):
         return AssistantReply(local_text('privacy', language), route='no_evidence', outcome='no_evidence')
     knowledge = load_snapshot(language)
+    claim = point_intent(question, '')
+    price_keys = {'points.registration': 'registration_points', 'points.accepted_delivery': 'delivery_points',
+                  'points.pickup_cost': 'reservation_points'}
+    if claim in price_keys and not reviewed_answer(price_keys[claim], knowledge.fragments, language):
+        # A pure price question can be resolved even if the editorial FAQ is missing.
+        from .knowledge.sources import rules
+        query = KnowledgeQuery(tuple(terms_for(question)) + ('recogida', 'registro', 'entrega', 'puntos'), language)
+        fragments, facts, _ = rules.retrieve(query, timezone.now())
+        fact = next(f for f in facts if f.claim_id == claim)
+        item = next(f for f in fragments if claim in f.claim_ids)
+        text = dict(fact.localized_content)['en' if language.startswith('en') else 'es']
+        return AssistantReply(text, (_reference(item, text),), route='deterministic', outcome='grounded')
     if not knowledge.fragments:
         return _no_evidence(language)
     provider = provider_factory()

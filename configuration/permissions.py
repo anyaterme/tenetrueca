@@ -8,7 +8,9 @@ from core.roles import ROLE_STAFF_ADMIN
 
 ACCESS_CONFIGURATION = 'access_configuration'
 MANAGE_EMAIL = 'manage_email_configuration'
-FEATURE_PERMISSIONS = frozenset({MANAGE_EMAIL})
+VIEW_POINTS = 'view_point_rules'
+MANAGE_POINTS = 'manage_point_rules'
+FEATURE_PERMISSIONS = frozenset({MANAGE_EMAIL, VIEW_POINTS, MANAGE_POINTS})
 CONFIGURATION_PERMISSIONS = FEATURE_PERMISSIONS | {ACCESS_CONFIGURATION}
 
 
@@ -46,7 +48,9 @@ def can_access_configuration(grants):
 
 
 def can_use_configuration_feature(grants, feature):
-    return can_access_configuration(grants) and feature in FEATURE_PERMISSIONS and feature in grants
+    return can_access_configuration(grants) and feature in FEATURE_PERMISSIONS and feature in grants and (
+        feature != MANAGE_POINTS or VIEW_POINTS in grants
+    )
 
 
 def configuration_feature(feature):

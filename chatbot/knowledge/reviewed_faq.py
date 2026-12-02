@@ -4,6 +4,8 @@ import unicodedata
 from dataclasses import dataclass
 from hashlib import sha256
 
+from configuration.point_content import point_faq
+
 from .normalization import fold, is_platform_overview, terms_for, words
 from .publication import BICYCLE, SMALL, SMALL_APPLIANCE, SPORTING, admission_is_general, admission_subject
 from .registry import official_faq
@@ -43,8 +45,8 @@ FAQS = {
         'There is no payment in money. Registered users can earn points and spend them on items.'),
     'points': ReviewedFAQ(
         '¿Cómo consigo puntos?', '81a8e7029800748688c1513fa7154f2afe664155c7c37d7c90595e12a90e7a98',
-        'Recibes 100 puntos al darte de alta como usuario y otros 100 cuando el personal acepta la entrega de un objeto. Retirar un artículo consume 50 puntos.',
-        'You earn 100 points for signing up and another 100 when staff accept an item at drop-off. Picking up an item costs 50 points.'),
+        'Recibes {registration} puntos al activar tu cuenta tras el registro público y otros {delivery} cuando el personal acepta la entrega de un objeto. Retirar un artículo consume {pickup} puntos.',
+        'You earn {registration} points when you activate your account and another {delivery} when staff accept an item at drop-off. Picking up an item costs {pickup} points.'),
     'publication': ReviewedFAQ(
         '¿Cómo añado un producto?', '60f2535256d24e96af2413b804edd722b2e8b3acfa3e5e216fbd970fe12ee6b5',
         'En «Añadir productos», publica el artículo con una foto y una descripción. Después entrégalo en alguno '
@@ -123,12 +125,12 @@ FAQS = {
 
 # Narrow answers can use the same FAQ without showing irrelevant rules about other items.
 VARIANTS = {
-    'registration_points': ('points', 'El registro en la web suma 100 puntos.',
-                            'Signing up on the website earns 100 points.'),
-    'delivery_points': ('points', 'Recibes 100 puntos cuando el personal acepta la entrega física de un artículo admisible.',
-                        'You earn 100 points when staff accept an eligible item at drop-off.'),
-    'publication_points': ('points', 'Registrar un artículo no da puntos. Recibes 100 puntos cuando el personal acepta su entrega física.',
-                           'Registering an item earns no points. You earn 100 points only if staff accept the item at drop-off.'),
+    'registration_points': ('points', 'Al activar tu cuenta tras el registro público recibes {registration} puntos.',
+                            'You earn {registration} points when you activate your account after signing up.'),
+    'delivery_points': ('points', 'Recibirás {delivery} puntos cuando el personal acepte la entrega física de un artículo admisible.',
+                        'You earn {delivery} points when staff accept an eligible item at drop-off.'),
+    'publication_points': ('points', 'Registrar un artículo no da puntos. Recibes {delivery} puntos cuando el personal acepta su entrega física.',
+                           'Registering an item earns no points. You earn {delivery} points only if staff accept the item at drop-off.'),
     'publication_photos': ('publication',
                            'Para publicar, acompaña el artículo con una foto y una descripción en «Añadir productos».',
                            'To post the item, include a photo and description under “Add products”.'),
@@ -172,11 +174,11 @@ VARIANTS = {
                   'para obtener puntos. Lo gestiona personal autorizado y queda fuera del catálogo.',
                   'A small appliance that fits within the 50 × 50 × 50 cm limit can earn points at drop-off. '
                   'Authorised staff handle it outside the catalogue.'),
-    'charge': ('points', 'El descuento de 50 puntos se aplica al retirar el artículo.',
-               'The 50 points are deducted when you collect the item.'),
+    'charge': ('points', 'El descuento de {pickup} puntos se aplica al retirar el artículo.',
+               'The {pickup} points are deducted when you collect the item.'),
     'reservation_points': ('points',
-                           'Reservar no descuenta puntos. Los 50 puntos se descuentan al retirar el artículo.',
-                           'Making a reservation does not deduct points. The 50 points are deducted when you collect the item.'),
+                           'Reservar no descuenta puntos. Los {pickup} puntos se descuentan al retirar el artículo.',
+                           'Making a reservation does not deduct points. The {pickup} points are deducted when you collect the item.'),
 }
 
 # Approved clauses can select a revision-bound variant without displaying a
@@ -211,7 +213,7 @@ def reviewed_intent(question, topic, *, intent='', original=''):
         return 'overview'
     if intent:
         return {'points.registration': 'registration_points', 'points.accepted_delivery': 'delivery_points',
-                'points.publication': 'publication_points'}.get(intent, '')
+                'points.pickup_cost': 'reservation_points', 'points.publication': 'publication_points'}.get(intent, '')
     if topic == 'publication':
         followup = ' '.join(words(original))
         if re.fullmatch(r'(?:y |and )?(?:(?:las )?fotos|(?:the )?photos)', followup):
@@ -282,7 +284,14 @@ def reviewed_answer(key, fragments, language):
     if len(matches) != 1:
         return None
     source = matches[0]
-    if revision_for(source.title, source.content) != definition_for_key.revision:
+    point_evidence = point_faq(source.title, source.content)
+    if (not point_evidence
+            and revision_for(source.title, source.content) != definition_for_key.revision):
         return None
     _, es, en = VARIANTS.get(key, ('', definition_for_key.es, definition_for_key.en))
-    return (en if language.startswith('en') else es), source
+    text = en if language.startswith('en') else es
+    if definition_for_key == FAQS['points']:
+        if not point_evidence:
+            return None
+        text = text.format(**point_evidence.groupdict())
+    return text, source

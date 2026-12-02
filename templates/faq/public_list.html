@@ -1,5 +1,5 @@
 {% extends "layouts/public.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block title %}Preguntas frecuentes · TRUEC@{% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/auth.css' %}"><link rel="stylesheet" href="{% static 'css/faq.css' %}">{% endblock %}
@@ -8,6 +8,7 @@
   <section class="site-shell faq-public" aria-labelledby="faq-title" data-faq>
     <nav class="breadcrumbs" aria-label="Migas de pan"><a href="{% url 'home' %}">Inicio</a><span aria-hidden="true"> › </span><span>Preguntas frecuentes</span></nav>
     <header><h1 id="faq-title">Preguntas frecuentes</h1><p>Resuelve tus dudas sobre TRUEC@. Selecciona una pregunta para leer su respuesta.</p></header>
+    <p>{% blocktranslate with welcome=point_amounts.registration delivery=point_amounts.delivery pickup=point_amounts.pickup %}Importes vigentes: {{ welcome }} puntos de bienvenida al activar tu cuenta, {{ delivery }} por entrega física aceptada y {{ pickup }} de coste al recoger un artículo.{% endblocktranslate %}</p>
     {% if faqs %}
       <div class="faq-search" role="search" hidden data-faq-search>
         <div class="form-field"><label class="form-field__label" for="faq-search">Buscar en preguntas y respuestas</label><div class="form-field__control"><input id="faq-search" type="search" placeholder="Escribe tu duda…" aria-controls="faq-items" autocomplete="off" data-faq-input></div></div>
@@ -17,7 +18,7 @@
         {% for faq in faqs %}
           <details class="faq-item" data-faq-item>
             <summary id="faq-question-{{ faq.pk }}"><h2>{{ faq.question }}</h2></summary>
-            <div class="faq-answer" role="region" aria-labelledby="faq-question-{{ faq.pk }}">{{ faq.answer|linebreaksbr }}</div>
+            <div class="faq-answer" role="region" aria-labelledby="faq-question-{{ faq.pk }}">{{ faq.answer|linebreaksbr }}{% if faq.review_amounts %}<p role="note">{% blocktranslate with welcome=point_amounts.registration delivery=point_amounts.delivery pickup=point_amounts.pickup %}Los importes de esta respuesta están pendientes de revisión. Se aplican {{ welcome }} por activación, {{ delivery }} por entrega aceptada y un cargo de {{ pickup }} por recogida.{% endblocktranslate %}</p>{% endif %}</div>
           </details>
         {% endfor %}
       </div>

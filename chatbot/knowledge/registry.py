@@ -29,7 +29,7 @@ CANDIDATE_LIMIT = 50
 REGISTRY_VERSION = 'knowledge-1'
 APPROVED_CLAIMS = frozenset({
     'platform.overview',
-    'points.registration', 'points.accepted_delivery', 'points.publication', 'moderation.human_decision',
+    'points.registration', 'points.accepted_delivery', 'points.pickup_cost', 'points.publication', 'moderation.human_decision',
 })
 # Claims without static authorization can still be supported by an official FAQ.
 BLOCKED_CLAIMS = MappingProxyType({

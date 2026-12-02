@@ -107,7 +107,7 @@ class EvaluationEnvironmentGuardsTests(SimpleTestCase):
 
 @override_settings(CHATBOT_ENABLED=True)
 class PublishedPointPolicyTests(TestCase):
-    def test_published_faq_is_authority_even_when_it_differs_from_static_fallback(self):
+    def test_published_point_amounts_must_agree_with_the_event(self):
         from faq.models import FAQ
         from unittest.mock import Mock
         for text in ('Registrarse proporciona 999 puntos.', 'Registrarse proporciona 100 puntos.',
@@ -119,6 +119,10 @@ class PublishedPointPolicyTests(TestCase):
                 with self.subTest(text=text,mode=mode),override_settings(CHATBOT_GENERATION_MODE=mode):
                     factory=Mock(return_value=SimulatedProvider())
                     answer=ConversationAnswerer().answer('¿Cómo funcionan los puntos?',language='es',provider_factory=factory)
+                    if '999' in text or '100' in text and 'Registrarse' not in text:
+                        self.assertNotIn(text, answer.text)
+                        self.assertFalse(answer.references)
+                        continue
                     self.assertEqual(answer.outcome,'grounded')
                     self.assertIn(text,answer.text)
                     self.assertEqual(answer.references[0].source_type,'faq')

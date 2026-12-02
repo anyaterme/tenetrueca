@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -157,7 +158,7 @@ def reception_detail(request, pk):
             if inspection.decision == ReceptionInspection.Decision.ACCEPT:
                 messages.success(
                     request,
-                    ('Recepción aceptada para transferencia. Se han abonado 100 puntos.'
+                    (gettext('Recepción aceptada para transferencia. Se han abonado los puntos de la entrega.')
                      if item.receipt_destination == 'recycling' else
                      'Recepción aceptada. El objeto ya está disponible en el catálogo.'),
                 )

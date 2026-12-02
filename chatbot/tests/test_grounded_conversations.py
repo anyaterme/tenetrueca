@@ -164,7 +164,7 @@ class GroundedConversationTests(TestCase):
         self.factory.assert_not_called()
 
     def test_blocked_claims_never_reach_provider(self):
-        for question in ('¿Cuánto tiempo tengo para recoger?', '¿Cuándo se descuentan los 50 puntos?',
+        for question in ('¿Cuánto tiempo tengo para recoger?',
                          '¿Puedo entregar una cafetera pequeña?'):
             with self.subTest(question=question):
                 answer = self.answer(question)

@@ -48,25 +48,14 @@ class OfficialFAQTests(TestCase):
                     self.assertEqual(reply.references[0].source_id, f'faq:{faq.pk}')
                     self.assertEqual(self.provider.respond.call_args.kwargs['knowledge'].generation_mode, 'extractive')
 
-    def test_official_faq_precedes_registration_fallback_and_backend_constant(self):
-        text = 'Recibes 125 puntos al activar el registro, salvo las cuentas institucionales.'
-        faq = FAQ.objects.create(question='¿Cuántos puntos gano al registrarme?', answer=text)
+    def test_stale_editorial_amount_cannot_override_registration_rule(self):
+        faq = FAQ.objects.create(question='¿Cuántos puntos gano al registrarme?', answer='Recibes 125 puntos al activar el registro.')
         for mode in ('extractive', 'grounded'):
             reply = self.answer(faq.question, mode)
-            self.assertIn(text, reply.text)
-            self.assertNotIn('100 puntos', reply.text)
-            self.assertEqual([r.source_id for r in reply.references], [f'faq:{faq.pk}'])
-            bundle = self.provider.respond.call_args.kwargs['knowledge']
-            self.assertFalse(bundle.rules)
-            self.assertTrue(all(f.source.source_type == 'faq' for f in bundle.fragments))
-
-    def test_faq_edition_overrides_stale_rule_drift_without_changing_constants(self):
-        FAQ.objects.create(question='¿Cuántos puntos gano al registrarme?', answer='Recibes 125 puntos al activar el registro.')
-        with patch('points.services.REGISTRATION_POINTS', 200):
-            bundle = KnowledgeService().retrieve('registro puntos')
-        self.assertFalse(bundle.conflict_ids)
-        self.assertEqual(bundle.fragments[0].source.source_type, 'faq')
-        self.assertIn('125', bundle.context)
+            self.assertIn('100 puntos', reply.text)
+            self.assertNotIn('125', reply.text)
+            self.assertEqual(reply.references[0].source_type, 'business_rule')
+        self.factory.assert_not_called()
 
     def test_static_verified_rule_remains_fallback_when_no_faq_exists(self):
         reply = self.answer('¿Cuántos puntos gano al registrarme?')
@@ -122,12 +111,12 @@ class OfficialFAQTests(TestCase):
             self.assertNotIn('09:00', reply.text)
             self.assertEqual([r.source_id for r in reply.references], [f'faq:{faq.pk}'])
 
-    def test_unpublished_rule_cannot_lift_a_block_or_reach_provider(self):
+    def test_unpublished_faq_is_not_used_for_the_authorized_pickup_rule(self):
         FAQ.objects.create(question='¿Cuándo se descuentan los 50 puntos?',
                            answer='Los 50 puntos se descuentan al completar la recogida.', is_published=False)
         reply = self.answer('¿Cuándo se descuentan los 50 puntos?')
-        self.assertEqual(reply.outcome, 'conflict')
-        self.assertFalse(reply.references)
+        self.assertEqual(reply.outcome, 'grounded')
+        self.assertEqual([ref.source_id for ref in reply.references], ['business_rule:points.pickup_cost'])
         self.factory.assert_not_called()
 
     def test_missing_evidence_does_not_invent_refunds_or_penalties(self):

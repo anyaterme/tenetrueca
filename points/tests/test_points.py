@@ -69,13 +69,13 @@ class ConcurrentPointChargeTests(TransactionTestCase):
             email='points-concurrent@example.com',
             first_name='Concurrent',
         )
-        PointMovement.objects.create(
+        create_point_movement(
             user=self.user,
             amount=100,
             reason=PointMovement.Reason.REGISTRATION,
             reference='concurrency-opening-balance',
         )
-        PointMovement.objects.create(
+        create_point_movement(
             user=self.user,
             amount=-50,
             reason=PointMovement.Reason.OBJECT_PICKED_UP,

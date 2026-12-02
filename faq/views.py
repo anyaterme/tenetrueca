@@ -5,6 +5,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from configuration.point_content import editorial_text
+from configuration.point_rules import public_amounts
 from faq.forms import FAQDeleteForm, FAQForm
 from audit.models import AuditEvent
 from faq.audit import FAQ_ACTIONS, faq_snapshot, history_item, record_faq_event
@@ -14,9 +16,11 @@ from faq.permissions import faq_permission_required, user_can_manage_faq
 
 @require_GET
 def public_list(request):
-    return render(request, 'faq/public_list.html', {
-        'faqs': FAQ.objects.filter(is_published=True),
-    })
+    amounts = public_amounts()
+    faqs = list(FAQ.objects.filter(is_published=True))
+    for faq in faqs:
+        faq.review_amounts = editorial_text(faq.question, faq.answer, amounts) != faq.answer
+    return render(request, 'faq/public_list.html', {'faqs': faqs, 'point_amounts': amounts})
 
 
 @login_required

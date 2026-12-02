@@ -60,6 +60,7 @@ def point_intent(text, prior_topic):
     groups = (
         ('points.registration', {'registro', 'activacion'}, {'registro', 'activacion', 'publico'}),
         ('points.accepted_delivery', {'entrega'}, {'entrega', 'aceptada', 'fisica', 'staff', 'authorized'}),
+        ('points.pickup_cost', {'recogida', 'cargo'}, {'recogida', 'cargo', 'reserva', 'articulo', 'item', 'spend'}),
         ('points.publication', {'publicar'}, {'publicar', 'solo', 'simple', 'simply', 'itself'}),
     )
     for claim, required, allowed in groups:
@@ -185,6 +186,6 @@ class ConversationContextResolver:
             query += ' reserva'
         elif intent and intent != 'platform.overview':
             query += ' ' + {'points.registration': 'registro puntos', 'points.accepted_delivery': 'entrega puntos',
-                            'points.publication': 'publicar puntos', 'moderation.human_decision': 'moderacion humana'}[intent]
+                            'points.pickup_cost': 'recogida puntos', 'points.publication': 'publicar puntos', 'moderation.human_decision': 'moderacion humana'}[intent]
         return ResolvedQuestion(question, query[:settings.CHATBOT_MAX_INPUT_CHARS], topic, center_id, intent,
                                 provider_question=provider_question)

@@ -32,6 +32,10 @@ class KnowledgeService:
                 conflicting_claims(f.title + '\n' + f.content))]
         fragments, context, _, exclusions = build_context(official, limits=limits, now=now)
         covered = {claim for f in fragments for claim in conflicting_claims(f.title + '\n' + f.content)}
+        from chatbot.conversation_context import point_intent
+        if (set(query_conflicts) == {'points.reservation_charge'} and not official
+                and point_intent(question, '') == 'points.pickup_cost'):
+            query_conflicts = ()
         if query_conflicts and not set(query_conflicts).issubset(covered):
             return KnowledgeBundle(query.language, (), (), query_conflicts, 'conflict', '', exclusions)
         if fragments:

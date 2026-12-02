@@ -1,0 +1,23 @@
+{% extends "layouts/backoffice.html" %}
+{% load i18n %}
+{% block title %}{% translate "Reglas de puntos" %} · TRUEC@{% endblock %}
+{% block staff_breadcrumb %}{% translate "Configuración" %} / <a href="{% url 'configuration:point_rules' %}">{% translate "Reglas de puntos" %}</a>{% endblock %}
+{% block staff_title %}{% translate "Reglas de puntos" %}{% endblock %}
+{% block staff_content %}
+{% for warning in warnings %}<p class="message" role="status">{{ warning }}</p>{% endfor %}
+<div class="point-rule-list">
+{% for row in rows %}
+<section class="staff-panel point-rule-panel">
+  <h2>{{ row.rule.name }}</h2><p>{{ row.rule.description }}</p>
+  <dl><dt>{% translate "Evento" %}</dt><dd>{{ row.rule.event }}</dd>
+  <dt>{% translate "Importe vigente" %}</dt><dd><strong>{% if row.rule.sign > 0 %}+{% else %}−{% endif %}{{ row.current.value }}</strong></dd>
+  <dt>{% translate "Vigente desde" %}</dt><dd>{{ row.current.effective_from|date:"DATETIME_FORMAT" }}</dd>
+  <dt>{% translate "Última modificación" %}</dt><dd>{{ row.current.updated_at|date:"DATETIME_FORMAT" }} · {% include "configuration/_point_actor.html" with version=row.current %}</dd></dl>
+  <div class="point-rule-actions">
+  {% if can_manage_point_rules %}<a class="button button--primary" href="{% url 'configuration:point_edit' row.rule.key %}">{% translate "Modificar importe" %}</a>{% endif %}
+  <a class="button button--secondary" href="{% url 'configuration:point_history' row.rule.key %}">{% translate "Historial" %}</a>
+  {% if perms.points.view_pointmovement or perms.points.change_pointmovement %}<a class="button button--secondary" href="{% url 'admin:points_pointmovement_changelist' %}?reason__exact={{ row.reason }}">{% translate "Ver movimientos" %}</a>{% endif %}
+  </div>
+</section>
+{% endfor %}</div>
+{% endblock %}

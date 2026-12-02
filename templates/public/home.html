@@ -1,6 +1,7 @@
 {% extends "layouts/public.html" %}
 {% load static %}
 
+{% load i18n %}
 {% block title %}TRUEC@ · Intercambio sostenible en Tenerife{% endblock %}
 {% block body_class %}home-page{% endblock %}
 
@@ -63,10 +64,10 @@
         <li class="home-step">
           <div class="home-step__media">
             <span class="home-step__number" aria-hidden="true">3</span>
-            <span class="home-step__reward"><strong>+100</strong><span>puntos</span></span>
+            <span class="home-step__reward"><strong>+{{ point_amounts.delivery }}</strong><span>{% translate "puntos" %}</span></span>
           </div>
           <h4>Consigue puntos</h4>
-          <p>Una vez validado tu objeto, consigue puntos (<strong>100 puntos</strong>) para canjearlos en algún objeto que encuentres en el catálogo.</p>
+          <p>{% blocktranslate with amount=point_amounts.delivery %}Cuando el personal acepta tu entrega física recibes {{ amount }} puntos para utilizar en el catálogo.{% endblocktranslate %}</p>
         </li>
       </ol>
     </section>
@@ -78,11 +79,11 @@
           <div class="home-step__media">
             <span class="home-step__number" aria-hidden="true">1</span>
             <img src="{% static 'img/home/step-find.png' %}" alt="Lupa mostrando un objeto encontrado entre artículos reutilizables" width="1536" height="1024" loading="lazy">
-            <span class="home-step__cost">−50 puntos</span>
+            <span class="home-step__cost">−{{ point_amounts.pickup }} {% translate "puntos" %}</span>
           </div>
           <div class="home-step__content">
             <h4>Reserva y recoge</h4>
-            <p>Cuando encuentres un objeto que te interese, resérvalo a través de la plataforma (<strong>gastarás 50 puntos</strong>) con los puntos que tienes disponibles. Dispondrás de <strong>7 días para recogerlo</strong> en el Punto Limpio donde se encuentre. En caso de encontrarse en almacén, será distribuido a tu Punto Limpio asignado. Para recoger el objeto es necesario presentar el <strong>DNI en físico</strong> en el Punto Limpio, para que el personal operario verifique tu identidad.</p>
+            <p>{% blocktranslate with amount=point_amounts.pickup %}Reservar no consume puntos. Al recoger el artículo se descuentan {{ amount }} puntos.{% endblocktranslate %} Dispondrás de <strong>7 días para recogerlo</strong> en el Punto Limpio donde se encuentre. En caso de encontrarse en almacén, será distribuido a tu Punto Limpio asignado. Para recoger el objeto es necesario presentar el <strong>DNI en físico</strong> en el Punto Limpio, para que el personal operario verifique tu identidad.</p>
           </div>
         </li>
         <li class="home-step">

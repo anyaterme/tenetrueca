@@ -6,6 +6,7 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import reverse
 
+from configuration.point_rules import public_amounts
 from inventory.models import InventoryItem
 from catalog.models import Favorite
 from locations.services import public_centers, center_map_data, maps_configuration
@@ -44,6 +45,7 @@ def home(request):
         request,
         'public/home.html',
         {
+            'point_amounts': public_amounts(),
             'featured_objects': featured_objects,
             'publish_url': publish_url,
             'start_url': start_url,

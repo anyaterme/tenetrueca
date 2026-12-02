@@ -45,7 +45,7 @@ class FullFAQTests(TestCase):
 
     def test_complete_public_snapshot_cache_and_bulk_invalidation(self):
         FAQ.objects.create(question='Administración', answer='Borrador privado', is_published=False)
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             initial = load_snapshot('es')
         self.assertEqual(len(initial.fragments), 17)
         self.assertTrue(all('reviewed' in faq for faq in json.loads(initial.context)))

@@ -5,7 +5,7 @@
 {% block extra_css %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-  <link rel="stylesheet" href="{% static 'css/backoffice.css' %}?v=20261130-moderation-colors">
+  <link rel="stylesheet" href="{% static 'css/backoffice.css' %}?v=20261201-point-rules">
 {% endblock %}
 
 {% block body %}
@@ -48,12 +48,13 @@
         </div>
       {% endif %}
 
-      {% if can_manage_email_configuration %}
+      {% if can_manage_email_configuration or can_view_point_rules %}
         <div class="staff-nav__group staff-nav__configuration">
           <p class="staff-nav__title">{% translate "Configuración" %}</p>
-          <a class="staff-nav__parent{% if staff_section == 'configuration' %} is-active{% endif %}" href="{% url 'configuration:email' %}">{% include "components/backoffice_icon.html" with name="settings" %}<span>{% translate "Configuración" %}</span></a>
+          <a class="staff-nav__parent{% if staff_section == 'configuration' %} is-active{% endif %}" href="{% if can_manage_email_configuration %}{% url 'configuration:email' %}{% else %}{% url 'configuration:point_rules' %}{% endif %}">{% include "components/backoffice_icon.html" with name="settings" %}<span>{% translate "Configuración" %}</span></a>
           <nav class="staff-nav__subnav">
-            <a href="{% url 'configuration:email' %}"{% if staff_section == 'configuration' %} class="is-active" aria-current="page"{% endif %}><span>{% translate "Correo electrónico" %}</span></a>
+            {% if can_manage_email_configuration %}<a href="{% url 'configuration:email' %}"{% if staff_section == 'configuration' and configuration_section != 'points' %} class="is-active" aria-current="page"{% endif %}><span>{% translate "Correo electrónico" %}</span></a>{% endif %}
+            {% if can_view_point_rules %}<a href="{% url 'configuration:point_rules' %}"{% if configuration_section == 'points' %} class="is-active" aria-current="page"{% endif %}><span>{% translate "Reglas de puntos" %}</span></a>{% endif %}
           </nav>
         </div>
       {% endif %}

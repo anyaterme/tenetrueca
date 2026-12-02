@@ -96,7 +96,7 @@ def current_sources(stored):
         if identifier.startswith('category:'):
             slugs.add(identifier.partition(':')[2])
     now = timezone.now()
-    query = KnowledgeQuery(('puntos', 'registro', 'entrega', 'publicar', 'moderacion', 'humana'), 'es')
+    query = KnowledgeQuery(('puntos', 'registro', 'entrega', 'recogida', 'publicar', 'moderacion', 'humana'), 'es')
     found = []
     if faq_ids:
         for row in FAQ.objects.filter(pk__in=faq_ids, is_published=True).values(*SOURCES['faq'].fields):
@@ -109,7 +109,7 @@ def current_sources(stored):
         found.extend(rules.retrieve(query, now, include_overview='business_rule:platform.overview' in identifiers)[0])
     return {f.source.source_id: f for f in found if f.source.source_id in identifiers
             and f.approval == 'approved' and not unsafe_content(f.title + '\n' + f.content)
-            and (official_faq(f) or not conflicting_claims(f.title + '\n' + f.content))
+            and (official_faq(f) or f.claim_ids == ('points.pickup_cost',) or not conflicting_claims(f.title + '\n' + f.content))
             and (not f.claim_ids or set(f.claim_ids).issubset(APPROVED_CLAIMS))
             and valid_public_url(f)}
 

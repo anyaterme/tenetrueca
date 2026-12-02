@@ -156,7 +156,8 @@ class ConversationAnswerer:
             preferred_title = approved.title if approved else ''
             preferred_titles[resolved] = preferred_title
             bundle = retrieve(resolved, preferred_title)
-            if conflicting_claims(resolved.search_query) and not any(official_faq(f) for f in bundle.fragments):
+            if (conflicting_claims(resolved.search_query) and not any(official_faq(f) for f in bundle.fragments)
+                    and not any(f.claim_ids == ('points.pickup_cost',) for f in bundle.fragments)):
                 replies.append(local_text('conflict', language))
                 routes.append('conflict')
                 continue
@@ -164,7 +165,7 @@ class ConversationAnswerer:
                 fact = next((r for r in bundle.rules if r.claim_id == resolved.intent and r.validation == 'verified'), None)
                 if fact is not None:
                     text = dict(fact.localized_content).get('en' if language.startswith('en') else 'es')
-                    if text and (not natural or all(f.source.public_url for f in bundle.fragments if f.source.source_id in fact.source_ids)):
+                    if text and (not natural or fact.unit == 'points' or all(f.source.public_url for f in bundle.fragments if f.source.source_id in fact.source_ids)):
                         replies.append(text)
                         used = tuple(f for f in bundle.fragments if f.source.source_id in fact.source_ids)
                         records.append((resolved, used, text))

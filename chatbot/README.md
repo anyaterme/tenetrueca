@@ -661,22 +661,26 @@ admisión o disponibilidad de artículos.
 
 | Claim autorizado | Hecho y condición |
 | --- | --- |
-| points.registration | +100 al completar el registro público correspondiente y activar cuenta |
-| points.accepted_delivery | +100 por entrega físicamente aceptada por personal autorizado |
+| points.registration | Importe de `puntos-registro` al completar el registro público correspondiente y activar cuenta |
+| points.accepted_delivery | Importe de `puntos-deposito-base` por entrega físicamente aceptada por personal autorizado |
+| points.pickup_cost | Importe de `coste-recogida-base` al efectuar la recogida física |
 | points.publication | Publicar no proporciona por sí mismo los puntos de entrega |
 | moderation.human_decision | Evaluación IA informativa, sin sustituir decisión humana |
 
-Las dos cantidades se contrastan con REGISTRATION_POINTS y ACCEPTED_OBJECT_POINTS del
-servicio real. Si cambian, se omite la regla y se señala `approved_rule_drift:<claim>`;
-el nuevo importe no se aprueba automáticamente. No se consulta saldo ni PointMovement,
-ni se invoca award_*, charge_*, recepción, reserva o decisión administrativa.
+El asistente obtiene los importes de las versiones vigentes en la base de datos.
+En la FAQ revisada de puntos se actualizan las cifras del contexto de respuesta y las
+variantes ES/EN. El texto editorial original conserva su revisión. Una cifra que
+contradice la regla o que no puede atribuirse a un evento se excluye de la respuesta.
+La configuración de reglas muestra las FAQ publicadas que requieren revisión.
+Los informes de pilotos y los conjuntos de evaluación conservan los importes de sus escenarios.
+El asistente accede a los importes públicos sin consultar movimientos ni saldos personales.
 
 ### Conflictos y contenido sospechoso
 
 | Claim bloqueado | Referencia de la auditoría |
 | --- | --- |
 | reservation.pickup_window | D1: plazo de recogida |
-| points.reservation_charge | D3: cargo de reserva y su momento |
+| points.reservation_charge | D3 histórico. Las preguntas sobre el coste vigente se resuelven con la regla de recogida. Otras condiciones requieren evidencia publicada. |
 | admission.small_appliance | D6: excepción de pequeños electrodomésticos |
 
 Una pregunta sobre temas bloqueados devuelve outcome=conflict y contexto vacío sin

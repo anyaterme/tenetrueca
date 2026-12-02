@@ -1,10 +1,12 @@
 {% extends "layouts/auth.html" %}
 
+{% load i18n %}
 {% block title %}Crear una cuenta · TRUEC@{% endblock %}
 {% block auth_title %}Crear una cuenta{% endblock %}
 {% block auth_subtitle %}Únete a la comunidad de intercambio sostenible de Tenerife.{% endblock %}
 
 {% block auth_content %}
+  <p>{% blocktranslate with amount=welcome_amount %}Al activar tu cuenta recibirás {{ amount }} puntos de bienvenida.{% endblocktranslate %}</p>
   <form class="auth-form auth-form--registration" method="post" action="{% url 'register' %}" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}

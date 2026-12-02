@@ -127,7 +127,7 @@ class KnowledgeServiceTests(TestCase):
     def test_authorized_facts_and_conditions_without_ledger_queries(self):
         facts = {}
         with CaptureQueriesContext(connection) as queries:
-            for question in ('puntos registro', 'puntos entrega aceptada', 'publicar puntos', 'moderación IA humana',
+            for question in ('puntos registro', 'puntos entrega aceptada', 'recogida puntos', 'publicar puntos', 'moderación IA humana',
                              '¿Cómo funciona TRUEC@?'):
                 facts.update({r.claim_id: r for r in self.ask(question).rules})
         self.assertEqual(set(facts), APPROVED_CLAIMS)
@@ -140,17 +140,14 @@ class KnowledgeServiceTests(TestCase):
         self.assertTrue(facts['points.accepted_delivery'].conditions)
         self.assertTrue(all('points_pointmovement' not in q['sql'] for q in queries))
 
-    def test_changed_constant_is_not_silently_approved(self):
-        with patch('points.services.REGISTRATION_POINTS', 20):
-            bundle = self.ask('registro')
-        self.assertEqual(bundle.outcome, 'conflict')
-        self.assertIn('approved_rule_drift:points.registration', bundle.conflict_ids)
-        self.assertFalse(bundle.rules)
-        self.assertFalse(bundle.fragments)
+    def test_invalid_configuration_never_returns_static_amounts(self):
+        from configuration.point_rules import InvalidPointRule
+        with patch('chatbot.knowledge.sources.rules.public_amounts', side_effect=InvalidPointRule('Unavailable')):
+            with self.assertRaises(InvalidPointRule):
+                self.ask('registro')
 
     def test_sensitive_questions_consult_official_faq_before_abstaining(self):
         questions = ('¿Tengo 7 días para recoger?', '¿72 horas para recoger reservas?',
-                     '¿Cuándo me descuentan 50 puntos?', 'When are points deducted?',
                      'Can I publish small appliances?', '¿Puedo entregar una cafetera?')
         for question in questions:
             with self.subTest(question=question), CaptureQueriesContext(connection) as queries:
